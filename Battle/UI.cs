@@ -337,10 +337,6 @@ public class UI : MonoBehaviour
 
             // Set frame opacity to 0.
             evilPortraitFrame.color = new Color (1f, 0f, 0f, 0f);
-
-            // Tutorial
-            if (DM.I.gameMode == "Tutorial")
-                Tutorial.I.Begin();
         }
 
         // Fade in evil portrait frame and health.
@@ -382,7 +378,14 @@ public class UI : MonoBehaviour
 
         // Time to begin the game?
         if (introTimer >= 7f && MenuManager.I.currentMenu == "Pre-Battle Intro")
+        {
+            // Begin battle by setting current menu to Battle.
             MenuManager.I.currentMenu = "Battle";
+
+            // Tutorial
+            if (DM.I.gameMode == "Tutorial")
+                Tutorial.I.Begin();
+        }
     }
 
     // Update the player's power charge bar to show progress toward gaining a power charge,
