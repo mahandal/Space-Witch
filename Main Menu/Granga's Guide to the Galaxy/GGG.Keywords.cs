@@ -79,6 +79,10 @@ s = "On death, spawn a Skeleton Warrior.";
         if (keyword == "Summon")
 s = "Summon spells allow ye to conjure temporary units outside yer own territory.";
 
+        // Thorns
+        if (keyword == "Thorns")
+s = "When this unit is attacked, it attacks back its attacker if they are within range.";
+
         // Troll
         if (keyword == "Troll")
 s = "Trolls heal for 10% of their max health each second.";

@@ -172,6 +172,13 @@ public partial class Unit
     // On receive damage.
     public float OnReceiveDamage(Unit source, float healthLost)
     {
+        // Thorns
+        if (keywords.Contains("Thorns"))
+        {
+            target = source;
+            Attack();
+        }
+        
         // Return.
         return healthLost;
     }
