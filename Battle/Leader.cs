@@ -73,9 +73,6 @@ public partial class Leader : MonoBehaviour
     // How many power charges this leader currently has.
     public int powerCharges = 0;
 
-    // The maximum number of power charges this leader may store at one time.
-    public int maxPowerCharges = 5;
-
     // How long it takes to charge up one use of our hero power.
     public float powerChargeTime = 13f;
 
@@ -109,14 +106,18 @@ public partial class Leader : MonoBehaviour
     public List<CardInHand> hand = new List<CardInHand>();
 
     [Header("Deck")]
+    // Our current deck.
     public List<string> deck = new List<string>();
+
+    // Our full deck list.
+    public List<string> decklist = new List<string>();
 
     [Header("Deployment")]
     public int numColumnsDeployable = 4;
 
-    [Header("Reinforcements")]
+    // [Header("Reinforcements")]
     // A list of which cards may reinforce this leader.
-    public List<string> reinforcements;
+    // public List<string> reinforcements;
 
     // + Initialization
 
@@ -131,17 +132,7 @@ public partial class Leader : MonoBehaviour
         signatureCards = bio.signatureCards;
         signatureCooldowns = bio.signatureCooldowns;
 
-        // Reinforcements
-        reinforcements = new List<string>(bio.t1_cards);
-        
-        // Add more tiers at higher planet index.
-        if (StarManager.I.planetIndex >= 1) Utility.Append(reinforcements, bio.t2_cards);
-        if (StarManager.I.planetIndex >= 2) Utility.Append(reinforcements, bio.t3_cards);
-        if (StarManager.I.planetIndex >= 3) Utility.Append(reinforcements, bio.t4_cards);
-        if (StarManager.I.planetIndex >= 4) Utility.Append(reinforcements, bio.t5_cards);
-
         // Power charges
-        maxPowerCharges = bio.maxPowerCharges;
         powerChargeTime = bio.powerChargeTime;
 
         // Personality
@@ -245,8 +236,12 @@ public partial class Leader : MonoBehaviour
         // Set our mana timer.
         ResetManaTimer();
 
+        // Prevent empty decks.
+        if (decklist.Count == 0)
+            decklist.Add("Goblin Urchin");
+
         // Shuffle our deck!
-        deck = Utility.Shuffle(deck);
+        deck = Utility.Shuffle(decklist);
 
         // Draw our starting hand.
         DrawStartingHand();
@@ -293,35 +288,6 @@ public partial class Leader : MonoBehaviour
 
         // Set mana timer.
         manaTimer = secondsPerMana;
-    }
-
-    // Initialize our deck.
-    public void InitializeRandomDeck()
-    {
-        // Start off with a new list.
-        deck = new List<string>();
-
-        // Randomize deck length.
-        int deckLength = Random.Range(20, 100);
-
-        // Loop through each card.
-        for (int i = 0; i < deckLength; i++)
-        {
-            // Generate a random card name.
-            string cardName = "Moose";
-
-            int randomRoll = Random.Range(0, 7);
-
-            if (randomRoll == 1) cardName = "Hyena";
-            if (randomRoll == 2) cardName = "Polar Bear";
-            if (randomRoll == 3) cardName = "Rhino";
-            if (randomRoll == 4) cardName = "Lion";
-            if (randomRoll == 5) cardName = "Wallflower";
-            if (randomRoll == 6) cardName = "Charm";
-
-            // Add the card name to our deck list.
-            deck.Add(cardName);
-        }
     }
 
     public void DrawStartingHand()
@@ -379,8 +345,7 @@ public partial class Leader : MonoBehaviour
         if (powerChargeTimer <= 0f)
         {
             // Gain a power charge.
-            if (powerCharges < maxPowerCharges)
-                powerCharges++;
+            powerCharges++;
 
             // Reset power charge timer.
             powerChargeTimer = powerChargeTime;
@@ -426,26 +391,21 @@ public partial class Leader : MonoBehaviour
         // Card name
         string cardName = "Moose";
 
-        // Check if you have any cards remaining in your deck.
-        if (deck.Count > 0)
+        // Have ye run out of cards?
+        if (deck.Count == 0)
         {
-            // Draw the top card off your deck.
-            cardName = Utility.Pop(deck);
+            // Reshuffle deck.
+            deck = Utility.Shuffle(decklist);
 
-            // Load the card into your hand!
-            cardInHand.LoadCard(cardName);
+            // Increase seconds per mana.
+            secondsPerMana *= 1.13f;
         }
-        else
-        {
-            // No cards left in yer deck.
 
-            // Get a random reinforcement.
-            cardName = DrawReinforcement(-1);
+        // Draw the top card off your deck.
+        cardName = Utility.Pop(deck);
 
-            // Load the card into your hand!
-            cardInHand.LoadCard(cardName);
-            
-        }
+        // Load the card into your hand!
+        cardInHand.LoadCard(cardName);
     }
 
     // Discard a card.
@@ -889,6 +849,7 @@ public partial class Leader : MonoBehaviour
     }
 
     // + Mana
+    
     // Generate a mana, with feedback at the location of the given unit.
     public void GenerateMana(int m = 1, Unit locationUnit = null)
     {
@@ -900,7 +861,7 @@ public partial class Leader : MonoBehaviour
 
         // Feedback for player.
         if (good && locationUnit != null)
-            Fading.Create(locationUnit.transform.position, m);
+            GlobalUI.I.CreatePopup("Mana", locationUnit.transform.position, m);
     }
 
     // Gather a mana.
@@ -914,7 +875,42 @@ public partial class Leader : MonoBehaviour
 
         // Feedback for player.
         if (good && locationUnit != null)
-            Fading.Create(locationUnit.transform.position, m);
+            GlobalUI.I.CreatePopup("Mana", locationUnit.transform.position, m);
+    }
+
+
+    // Gain power charges.
+    public void GainPower(float power = 1f, Unit locationUnit = null)
+    {
+        // Feedback for player.
+        if (good && locationUnit != null)
+            GlobalUI.I.CreatePopup("Power", locationUnit.transform.position, power);
+
+        // Full charges?
+        while (power > powerChargeTime)
+        {
+            // Gain charge.
+            powerCharges++;
+
+            // Decrease by power charge time.
+            power -= powerChargeTime;
+        }
+
+        // Complete a charge.
+        if (power > powerChargeTimer)
+        {
+            // Gain charge.
+            powerCharges++;
+
+            // Decrease by power charge timer.
+            power -= powerChargeTimer;
+
+            // Reset power charge timer.
+            powerChargeTimer = powerChargeTime;
+        }
+
+        // Partial charge
+        powerChargeTimer -= power;
     }
 
     // + Health
@@ -1001,99 +997,6 @@ public partial class Leader : MonoBehaviour
         }
     }
 
-    // + Reinforcements
-
-    // Draw a random card to reinforce your army.
-    public string DrawReinforcement(int powerLevel = 0)
-    {
-        // Get a random card.
-        string cardName = GetRandomReinforcement();
-
-        // Get power level.
-        if (good && MainMenu.I.difficulty < 0)
-            powerLevel -= MainMenu.I.difficulty;
-        if (!good && MainMenu.I.difficulty > 0)
-            powerLevel += MainMenu.I.difficulty;
-
-        // Get random level.
-        int level = Constance.I.RandomLevel(powerLevel);
-
-        // Add level to name.
-        cardName = "Level " + level + " " + cardName;
-
-        // Return.
-        return cardName;
-    }
-
-    // Get a random card from yer reinforcements.
-    public string GetRandomReinforcement()
-    {
-        // Get index.
-        int index = Random.Range(0, reinforcements.Count);
-
-        // Get card at index.
-        string cardName = reinforcements[index];
-
-        // Return.
-        return cardName;
-    }
-
-    // Get a random reinforcement, weighted by mana.
-    // public string GetReinforcementWeighted()
-    // {
-    //     // + Shuffle
-    //     // Build a weighted list of cards, using 1/manaCost as the weight.
-    //     // This makes lower mana cost cards proportionally more likely to be drawn.
-    //     // e.g. a 2 mana card is 5x as likely as a 10 mana card.
-
-    //     // Count the total weight of all cards.
-    //     float totalWeight = 0f;
-
-    //     // Create a list of cards, paired with their weights.
-    //     List<(Card, float)> cardWeights = new List<(Card, float)>();
-
-    //     // Loop through each available card.
-    //     foreach (string cardName in reinforcements)
-    //     {
-    //         // Get the card from the grimoire.
-    //         Card c = DM.I.Grimoire(cardName);
-
-    //         // Initialize the card's weight.
-    //         float weight = 1f;
-
-    //         // Avoid dividing by zero.
-    //         if (c.manaCost != 0)
-    //             weight = 1f / c.manaCost;
-
-    //         // Add the card and its weight to our list.
-    //         cardWeights.Add((c, weight));
-
-    //         // Count up our total weight.
-    //         totalWeight += weight;
-    //     }
-
-    //     // Roll randomly along the total weight.
-    //     float roll = Random.Range(0f, totalWeight);
-
-    //     // Count how far into the card weights we have looked.
-    //     float cumulative = 0f;
-
-    //     // Look through each card.
-    //     foreach (var (c, weight) in cardWeights)
-    //     {
-    //         // Accumulate weight.
-    //         cumulative += weight;
-
-    //         // Check if we have reached our roll yet.
-    //         if (roll < cumulative)
-    //             return c.myName;
-    //     }
-
-    //     // Should not reach here!
-    //     Debug.LogWarning("Failed to select a random reinforcement card! Returning #1: " + reinforcements[0]);
-    //     return reinforcements[0];
-    // }
-
     // + Remember the dead.
     public bool MVP(Unit unit)
     {
@@ -1139,20 +1042,36 @@ public partial class Leader : MonoBehaviour
     // Generate a random deck.
     public void RandomizeDeck(int powerLevel = 0)
     {
+        // Get leader bio.
+        LeaderBio leaderBio = MainMenu.I.leaderBios[myName];
+
+        // Get list of available cards.
+        List<string> cards = leaderBio.Cards(StarManager.I.planetIndex, good);
+
         // Clear deck.
-        deck.Clear();
+        decklist.Clear();
 
         // Roll deck size.
-        int deckSize = Random.Range(1, 101);
+        int deckSize = Random.Range(1, Mathf.Max(2, powerLevel));
 
         // Loop once for each card.
         for (int i = 0; i < deckSize; i++)
         {
-            // Get a random card from our reinforcements, scaling with power level.
-            string card = DrawReinforcement(powerLevel);
+            // Roll random card.
+            int index = Random.Range(0, cards.Count);
+            string card = cards[index];
+
+            // Get random level.
+            int level = Constance.I.RandomLevel(powerLevel);
+
+            // Add level to name.
+            card = "Level " + level + " " + card;
 
             // Add to deck.
-            deck.Add(card);
+            decklist.Add(card);
         }
+
+        // Set deck equal to decklist.
+        deck = decklist;
     }
 }

@@ -40,6 +40,9 @@ public class Grimoire : MonoBehaviour
     // Parent object of the buttons that show up when ye select a card.
     public GameObject selectedParent;
 
+    // The button to unlock a card.
+    public Button unlockButton;
+
     [Header("Stardust")]
     // Text object for yer stardust count.
     public TMP_Text stardustText;
@@ -100,6 +103,9 @@ public class Grimoire : MonoBehaviour
     // Load the mini-cards in the middle.
     public void LoadCards()
     {
+        // Get current card collection.
+        CardCollection cardCollection = CardCollection.Get(currentHero);
+
         // Loop through each mini card.
         for (int i = 0; i < minicards.Count; i++)
         {
@@ -114,6 +120,15 @@ public class Grimoire : MonoBehaviour
 
                 // Load card.
                 minicards[i].LoadCard(cardName);
+
+                // Check if card is unlocked.
+                bool isUnlocked = cardCollection.unlockedCards.Contains(cardName);
+
+                // Locked cards are faded out.
+                if (isUnlocked)
+                    minicards[i].canvasGroup.alpha = 1f;
+                else
+                    minicards[i].canvasGroup.alpha = 0.5f;
 
                 // Reveal card.
                 minicards[i].gameObject.SetActive(true);
@@ -142,7 +157,7 @@ public class Grimoire : MonoBehaviour
     void FixedUpdate()
     {
         // Stardust
-        Utility.IncrementText(stardustText, MenuManager.I.saveData.stardust);
+        Utility.IncrementText(stardustText, SaveData.I.stardust);
     }
 
     // Deselect
@@ -177,7 +192,35 @@ public class Grimoire : MonoBehaviour
     }    
 
     // + Buttons
+    // Unlock the currently selected card
+    public void UnlockCard()
+    {
+        // Null check.
+        if (selectedCardName == "") return;
+
+        // Get leader bio.
+        LeaderBio leaderBio = MainMenu.I.leaderBios[currentHero];
+
+        // Avoid adding card twice.
+        if (leaderBio.cardCollection.unlockedCards.Contains(selectedCardName)) return;
+
+        // TBD: Check if we can afford it!
+
+        // Unlock card.
+        leaderBio.cardCollection.unlockedCards.Add(selectedCardName);
+
+        // Save.
+        SaveData.I.SaveGame();
+
+        // Re-load cards.
+        LoadCards();
+
+        // Re-select.
+        SelectCard(selectedCardIndex);
+    }
+
     // Select the mini card at the given index.
+    // Called when ye click on a card.
     public void SelectCard(int index)
     {
         // Deselect previous card.
@@ -190,6 +233,7 @@ public class Grimoire : MonoBehaviour
         selectedCardName = minicards[index].nameText.text;
 
         // Reveal buttons
+        unlockButton.gameObject.SetActive(!MainMenu.I.leaderBios[currentHero].cardCollection.unlockedCards.Contains(selectedCardName));
         selectedParent.SetActive(true);
 
         // Highlight

@@ -30,20 +30,14 @@ public class Star : MonoBehaviour
     [TextArea]
     public string description;
 
-    // This star's list of cards.
-    public List<string> cards;
-
     // This star's list of planets.
     public List<Planet> planets;
 
     // This star's list of stars that can be traveled to, after completing this star.
     public List<Star> nextStars;
 
-    // [Header("Evil Leader")]
-    // public string localEvilLeader;
 
     [Header("Machinery")]
-
     // This star's image.
     public Image image;
 

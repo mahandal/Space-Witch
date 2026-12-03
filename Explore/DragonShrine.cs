@@ -360,12 +360,12 @@ public class DragonShrine : MonoBehaviour
         // Get progenitor.
         Unit p = Progenitors.I.GetProgenitor(cardName);
 
-        // Gain credits.
-        // MenuManager.I.saveData.credits += p.creditCost;
-        GM.I.GainCredits(p.creditCost);
+        // // Gain credits.
+        // // MenuManager.I.saveData.credits += p.creditCost;
+        // GM.I.GainCredits(p.creditCost);
 
         // Remove from decklist.
-        MenuManager.I.saveData.decklist.Remove(cardName);
+        SaveData.I.campaignSave.decklist.Remove(cardName);
 
         // Remove from explore list.
         if (mode == "Exploring")

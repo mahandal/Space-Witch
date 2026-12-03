@@ -141,7 +141,7 @@ public class MainMenu : MonoBehaviour
         leaderSelectScreen.transform.localPosition = leaderSelectStartPosition;
 
         // Check if we have a save to continue from.
-        if (MenuManager.I.saveData.leaderName == "Dreaming Soul")
+        if (SaveData.I.campaignSave.leaderName == "Dreaming Soul")
             continueButton.gameObject.SetActive(false);
         else
             continueButton.gameObject.SetActive(true);
@@ -299,7 +299,7 @@ public class MainMenu : MonoBehaviour
         DM.I.gameMode = "Campaign";
 
         // Reset save.
-        Utility.ResetSave();
+        SaveData.I.ResetCampaignSave();
 
         // Get bio for player's leader.
         LeaderBio bio = leaderBios[leaderDetailsName.text];
@@ -308,7 +308,7 @@ public class MainMenu : MonoBehaviour
         DM.I.goodLeader.LoadBio(bio);
 
         // Add the player's leader card to their deck.
-        MenuManager.I.saveData.decklist.Add(bio.leaderUnit);
+        SaveData.I.campaignSave.decklist.Add(bio.leaderUnit);
 
         // Go to star map!
         // StarManager.I.GoToStarMap(true);
@@ -325,10 +325,10 @@ public class MainMenu : MonoBehaviour
         // MenuManager.I.saveData = Utility.GetSaveData();
 
         // Set planet index.
-        StarManager.I.planetIndex = MenuManager.I.saveData.currentPlanetIndex;
+        StarManager.I.planetIndex = SaveData.I.campaignSave.currentPlanetIndex;
 
         // Get bio for player's leader.
-        LeaderBio bio = leaderBios[MenuManager.I.saveData.leaderName];
+        LeaderBio bio = leaderBios[SaveData.I.campaignSave.leaderName];
 
         // Load the player's leader.
         DM.I.goodLeader.LoadBio(bio);
@@ -453,7 +453,7 @@ public class MainMenu : MonoBehaviour
         DM.I.goodLeader.LoadBio(bio);
 
         // Reset good deck.
-        DM.I.goodLeader.deck = new List<string>();
+        DM.I.goodLeader.decklist = new List<string>();
 
         // Randomize evil deck.
         DM.I.evilLeader.RandomizeDeck(difficulty);
@@ -535,7 +535,7 @@ public class MainMenu : MonoBehaviour
         DM.I.evilLeader.LoadBio(merlinBio);
 
         // Load yer deck.
-        DM.I.goodLeader.deck = Tutorial.I.EasyDeck();
+        DM.I.goodLeader.decklist = Tutorial.I.EasyDeck();
 
         // Begin battle!
         DM.I.BeginBattle();

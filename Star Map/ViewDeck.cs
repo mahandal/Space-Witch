@@ -53,9 +53,9 @@ public class ViewDeck : MonoBehaviour
     {
         // Get deck.
         if (DM.I.gameMode == "Campaign")
-            deck = MenuManager.I.saveData.decklist;
+            deck = SaveData.I.campaignSave.decklist;
         else
-            deck = DM.I.goodLeader.deck;
+            deck = DM.I.goodLeader.decklist;
 
         // Deselect.
         Deselect();
@@ -148,7 +148,7 @@ public class ViewDeck : MonoBehaviour
     void FixedUpdate()
     {
         // Stardust
-        Utility.IncrementText(stardustText, MenuManager.I.saveData.stardust);
+        Utility.IncrementText(stardustText, SaveData.I.stardust);
     }
 
     void Update()
@@ -194,7 +194,7 @@ public class ViewDeck : MonoBehaviour
         inspectedUnit.LoadUnit(selectedCardName, true);
 
         // Set stardust.
-        stardustText.text = MenuManager.I.saveData.stardust.ToString();
+        stardustText.text = SaveData.I.stardust.ToString();
 
         // Set cost to level.
         cost = (int)Mathf.Pow(10, inspectedUnit.level);
@@ -224,11 +224,11 @@ public class ViewDeck : MonoBehaviour
     public void B_LevelUp()
     {
         // Check if ye've enough stardust.
-        if (MenuManager.I.saveData.stardust < cost)
+        if (SaveData.I.stardust < cost)
             return;
 
         // Spend stardust.
-        MenuManager.I.saveData.stardust -= cost;
+        SaveData.I.stardust -= cost;
 
         // Level up.
         // string leveledCard = MenuManager.I.saveData.LevelUp(selectedCardName);
@@ -248,7 +248,7 @@ public class ViewDeck : MonoBehaviour
         deck.Remove(selectedCardName);
 
         // Gain stardust.
-        MenuManager.I.saveData.stardust += stardustGained;
+        SaveData.I.stardust += stardustGained;
 
         // Deselect.
         Deselect();

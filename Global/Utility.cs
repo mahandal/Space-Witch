@@ -405,87 +405,90 @@ public class Utility : MonoBehaviour
         return first;
     }
 
-    // + Saving & Loading
+    // // + Saving & Loading
 
-    // Get the file path to our save file.
-    public static string GetSaveFilePath()
-    {
-        return System.IO.Path.Combine(Application.persistentDataPath, "SaveData.json");
-    }
+    // // Get the file path to our save file.
+    // public static string GetCampaignSaveFilePath()
+    // {
+    //     return System.IO.Path.Combine(Application.persistentDataPath, "CampaignSaveData.json");
+    // }
 
-    // Get save data.
-    public static SaveData GetSaveData()
-    {
-        // Get save file path.
-        string path = GetSaveFilePath();
+    // // Get save data.
+    // public static CampaignSave GetCampaignSaveData()
+    // {
+    //     // Get save file path.
+    //     string path = GetCampaignSaveFilePath();
 
-        // If file doesn't exist, return blank save data.
-        if (!System.IO.File.Exists(path))
-            return new SaveData();
+    //     // If file doesn't exist, return blank save data.
+    //     if (!System.IO.File.Exists(path))
+    //         return new CampaignSave();
 
-        // Read file into string (in json format).
-        string json = System.IO.File.ReadAllText(path);
+    //     // Read file into string (in json format).
+    //     string json = System.IO.File.ReadAllText(path);
 
-        // Convert string into object and return.
-        return JsonUtility.FromJson<SaveData>(json);
-    }
+    //     // Convert string into object and return.
+    //     return JsonUtility.FromJson<CampaignSave>(json);
+    // }
 
-    // Save our current progress.
-    // Note: This is where we update our save data's current star, but its decklist is set throughout!
-    public static void SaveGame()
-    {
-        // Update our saveData's current star.
-        MenuManager.I.saveData.currentStarName = StarManager.I.currentStar.myName;
+    // // Save our current progress.
+    // public static void SaveGame()
+    // {
+    //     // Campaign?
+    //     if (DM.I.gameMode == "Campaign" && MenuManager.I.currentMenu != "Main Menu")
+    //     {
+    //         // Update our saveData's current star.
+    //         MenuManager.I.saveData.currentStarName = StarManager.I.currentStar.myName;
 
-        // Update our save data's current planet index.
-        MenuManager.I.saveData.currentPlanetIndex = StarManager.I.planetIndex;
+    //         // Update our save data's current planet index.
+    //         MenuManager.I.saveData.currentPlanetIndex = StarManager.I.planetIndex;
 
-        // Update our save data's leader name.
-        MenuManager.I.saveData.leaderName = DM.I.goodLeader.myName;
+    //         // Update our save data's leader name.
+    //         MenuManager.I.saveData.leaderName = DM.I.goodLeader.myName;
+    //     }
 
-        // Convert to json.
-        string json = JsonUtility.ToJson(MenuManager.I.saveData);
+    //     // Convert to json.
+    //     string json = JsonUtility.ToJson(MenuManager.I.saveData);
 
-        // Get save file path.
-        string path = GetSaveFilePath();
+    //     // Get save file path.
+    //     string path = GetCampaignSaveFilePath();
 
-        // Save to file.
-        System.IO.File.WriteAllText(path, json);
-    }
+    //     // Save to file.
+    //     System.IO.File.WriteAllText(path, json);
+    // }
 
-    // Reset save data.
-    public static void ResetSave()
-    {
-        // Remember stardust.
-        int stardust = MenuManager.I.saveData.stardust;
+    // // Reset save data.
+    // public static void ResetCampaignSave()
+    // {
+    //     // Remember stardust.
+    //     int stardust = MenuManager.I.saveData.stardust;
 
-        // Reset our current star.
-        StarManager.I.currentStar = StarManager.I.startingStar;
-        StarManager.I.currentStarName = "";
+    //     // Reset our current star.
+    //     StarManager.I.currentStar = StarManager.I.startingStar;
+    //     StarManager.I.currentStarName = "";
 
-        // Reset our current planet.
-        StarManager.I.planetIndex = 1;
-        MenuManager.I.saveData.currentPlanetIndex = 1;
+    //     // Reset our current planet.
+    //     StarManager.I.planetIndex = 1;
+    //     MenuManager.I.saveData.currentPlanetIndex = 1;
 
-        // Reset our leader's name.
-        // (only visible if ye check yer save data before selecting a leader)
-        DM.I.goodLeader.myName = "Dreaming Soul";
+    //     // Reset our leader's name.
+    //     // (only visible if ye check yer save data before selecting a leader)
+    //     DM.I.goodLeader.myName = "Dreaming Soul";
 
-        // Get file path.
-        string path = GetSaveFilePath();
+    //     // Get file path.
+    //     string path = GetCampaignSaveFilePath();
 
-        // Delete the file!
-        System.IO.File.Delete(path);
+    //     // Delete the file!
+    //     System.IO.File.Delete(path);
 
-        // Reset our save data object.
-        MenuManager.I.saveData = new SaveData();
+    //     // Reset our save data object.
+    //     MenuManager.I.saveData = new CampaignSave();
 
-        // Set stardust.
-        MenuManager.I.saveData.stardust = stardust;
+    //     // Set stardust.
+    //     MenuManager.I.saveData.stardust = stardust;
 
-        // Save.
-        SaveGame();
-    }
+    //     // Save.
+    //     SaveGame();
+    // }
 
     // + Scene loading
 

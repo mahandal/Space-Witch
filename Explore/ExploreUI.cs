@@ -138,7 +138,7 @@ public class ExploreUI : MonoBehaviour
     void Update()
     {
         // Credits
-        playerCredits.text = MenuManager.I.saveData.credits.ToString();
+        // playerCredits.text = MenuManager.I.saveData.credits.ToString();
     }
 
     void FixedUpdate()
@@ -212,7 +212,7 @@ public class ExploreUI : MonoBehaviour
     {
         // Load explorer's name, cost, and description.
         interactName.text = e.myName;
-        interactCredits.text = e.creditCost.ToString();
+        // interactCredits.text = e.creditCost.ToString();
         interactDescription.text = e.description;
 
         // Load portrait.
@@ -284,11 +284,11 @@ public class ExploreUI : MonoBehaviour
 
         // Set credit cost.
         // Player
-        if (unit == GM.I.player)
-            tooltipCredits.text = "∞";
+        // if (unit == GM.I.player)
+            // tooltipCredits.text = "∞";
         // Errbody else
-        else
-            tooltipCredits.text = unit.creditCost.ToString();
+        // else
+            // tooltipCredits.text = unit.creditCost.ToString();
 
         // Load main art image.
         Utility.LoadImage(tooltipImage, "Cards/" + unit.GetBaseName());

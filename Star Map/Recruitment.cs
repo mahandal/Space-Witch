@@ -45,33 +45,28 @@ public class Recruitment : MonoBehaviour
             packCount = 0;
 
         // Load stardust count.
-        stardustText.text = "0";
+        // stardustText.text = "0";
 
         // + Generate new packs.
 
         // Calculate the upper bound for pack cost.
         int upperBound = 100 * (1 + packCount);
 
-        // Get leader bio.
-        LeaderBio leaderBio = MainMenu.I.leaderBios[DM.I.goodLeader.myName];
-
         // Generate home pack.
-        homeCards = new List<string>(leaderBio.t1_cards);
-        if (StarManager.I.planetIndex >= 1) Utility.Append(homeCards, leaderBio.t2_cards);
-        if (StarManager.I.planetIndex >= 2) Utility.Append(homeCards, leaderBio.t3_cards);
-        if (StarManager.I.planetIndex >= 3) Utility.Append(homeCards, leaderBio.t4_cards);
-        if (StarManager.I.planetIndex >= 4) Utility.Append(homeCards, leaderBio.t5_cards);
+        LeaderBio leaderBio = MainMenu.I.leaderBios[DM.I.goodLeader.myName];
+        homeCards = leaderBio.Cards(StarManager.I.planetIndex);
         packs[0].GeneratePack(homeCards);
         packCosts[0] = Random.Range(0, upperBound / 2);
         packCostTexts[0].text = "0";
         
         // Generate local pack.
-        packs[1].GeneratePack(StarManager.I.currentStar.cards);
+        packs[1].GeneratePack(StarManager.I.GetCurrentPlanet().cards);
         packCosts[1] = Random.Range(0, upperBound);
         packCostTexts[1].text = "0";
 
         // Generate mercenary pack.
-        packs[2].GeneratePack(Constance.I.mercenaries);
+        LeaderBio mercBio = MainMenu.I.leaderBios["Mercenaries"];
+        packs[2].GeneratePack(mercBio.Cards(StarManager.I.planetIndex));
         packCosts[2] = Random.Range(0, upperBound * 2);
         packCostTexts[2].text = "0";
 
@@ -89,7 +84,7 @@ public class Recruitment : MonoBehaviour
         // + Increment texts toward target values.
 
         // Stardust
-        Utility.IncrementText(stardustText, MenuManager.I.saveData.stardust);
+        Utility.IncrementText(stardustText, SaveData.I.stardust);
 
         // Packs
         Utility.IncrementText(packCostTexts[0], packCosts[0]);
@@ -124,7 +119,7 @@ public class Recruitment : MonoBehaviour
         }
 
         // Check if ye've enough stardust.
-        if (packCosts[option] > MenuManager.I.saveData.stardust)
+        if (packCosts[option] > SaveData.I.stardust)
         {
             // TBD: Meep merp!
             
@@ -132,9 +127,9 @@ public class Recruitment : MonoBehaviour
             return;
         } else {
             // Pay the price!
-            MenuManager.I.saveData.stardust -= packCosts[option];
+            SaveData.I.stardust -= packCosts[option];
 
-            Utility.SaveGame();
+            SaveData.I.SaveGame();
 
             // Increment pack count.
             packCount++;
@@ -154,9 +149,9 @@ public class Recruitment : MonoBehaviour
 
                 // Add to decklist.
                 if (DM.I.gameMode == "Campaign")
-                    MenuManager.I.saveData.decklist.Add(cardName);
+                    SaveData.I.campaignSave.decklist.Add(cardName);
                 else
-                    DM.I.goodLeader.deck.Add(cardName);
+                    DM.I.goodLeader.decklist.Add(cardName);
             }
         }
        
@@ -172,7 +167,7 @@ public class Recruitment : MonoBehaviour
     public void B_ReRoll()
     {
         // Check if ye've enough stardust.
-        if (rerollCost > MenuManager.I.saveData.stardust)
+        if (rerollCost > SaveData.I.stardust)
         {
             // TBD: Meep merp!
 
@@ -180,7 +175,7 @@ public class Recruitment : MonoBehaviour
             return;
         } else {
             // Pay the price!
-            MenuManager.I.saveData.stardust -= rerollCost;
+            SaveData.I.stardust -= rerollCost;
         }
 
         // Reload recruitment screen.

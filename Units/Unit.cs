@@ -633,7 +633,10 @@ public partial class Unit : MonoBehaviour
         state = 4;
 
         // Leader gains mana.
-        GetLeader().GatherMana(manaCost, this);
+        // GetLeader().GatherMana(manaCost, this);
+
+        // Leader gains power.
+        GetLeader().GainPower(manaCost, this);
     }
 
     // Civilians turn around when leaving their territory.
@@ -1165,7 +1168,7 @@ public partial class Unit : MonoBehaviour
             if (this == GM.I.player)
             {
                 // Lose one credit.
-                MenuManager.I.saveData.credits--;
+                // MenuManager.I.saveData.credits--;
                     
                 // Re-deploy.
                 GM.I.Deploy(this);
@@ -1174,8 +1177,8 @@ public partial class Unit : MonoBehaviour
                 return;
             } else {
                 // Evil units have bounties on their heads, rewarding credits for killing them.
-                if (!good)
-                    MenuManager.I.saveData.credits += creditCost;
+                // if (!good)
+                    // MenuManager.I.saveData.credits += creditCost;
 
                 // Disable unit.
                 gameObject.SetActive(false);
@@ -1397,7 +1400,7 @@ public partial class Unit : MonoBehaviour
             GM.I.player.AddToSquad(this);
 
             // Add card to deck.
-            MenuManager.I.saveData.decklist.Add(myName);
+            SaveData.I.campaignSave.decklist.Add(myName);
         }
 
         // + Battle

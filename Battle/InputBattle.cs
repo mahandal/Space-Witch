@@ -135,7 +135,7 @@ public class InputBattle : MonoBehaviour
                 } else {
                     // Clicking on enemies:
                     // Morgan le Fey
-                    if (DM.I.goodLeader.myName == "Morgan le Fey")
+                    if (DM.I.goodLeader.myName == "Morgan le Fey" && hoveredUnit.cardType == "Unit")
                         DM.I.goodLeader.MorganCharm(hoveredUnit);
 
                     // Wubalin Brightforge
@@ -148,7 +148,7 @@ public class InputBattle : MonoBehaviour
                         DM.I.goodLeader.MarkausPunch(hoveredUnit);
 
                     // Penelope
-                    else if (DM.I.goodLeader.myName == "Penelope")
+                    else if (DM.I.goodLeader.myName == "Penelope" && hoveredUnit.cardType == "Unit")
                         DM.I.goodLeader.PenEat(hoveredUnit);
                 }
             }

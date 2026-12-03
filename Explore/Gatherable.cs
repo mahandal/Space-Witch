@@ -46,7 +46,7 @@ public class Gatherable : MonoBehaviour
         {
             // Gain credits.
             // MenuManager.I.saveData.credits += credits;
-            GM.I.GainCredits(credits);
+            // GM.I.GainCredits(credits);
 
             // Pop this item.
             gameObject.SetActive(false);

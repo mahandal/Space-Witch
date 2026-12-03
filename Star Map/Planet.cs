@@ -3,6 +3,12 @@ using System.Collections.Generic;
 
 public class Planet : MonoBehaviour
 {
+    [Header("Cards")]
+    // A list of the cards that are local to this planet.
+    // Used for local pack generation.
+    // TBD: Add to evil decks?
+    public List<string> cards;
+
     [Header("Planet")]
     // This planet's name.
     public string myName;

@@ -96,8 +96,8 @@ public class DM : MonoBehaviour
         // Initialize progenitors.
         progenitors.Initialize();
 
-        // Initialize unit lists.
-        InitUnitLists();
+        // // Initialize unit lists.
+        // InitUnitLists();
 
         // Initialize grid.
         InitializeGrid();
@@ -112,6 +112,9 @@ public class DM : MonoBehaviour
     // Start a battle!
     public void BeginBattle()
     {
+        // Reset unit lists.
+        InitUnitLists();
+
         // Reset tile claims.
         foreach (Tile tile in grid)
         {
@@ -150,11 +153,12 @@ public class DM : MonoBehaviour
             // Load local evil leader's name and portrait.
             evilLeader.LoadLocalVillain();
 
-            // Copy your decklist into your deck.
-            goodLeader.deck = new List<string>(MenuManager.I.saveData.decklist);
+            // Copy your decklist in.
+            goodLeader.decklist = new List<string>(SaveData.I.campaignSave.decklist);
 
-            // Give evil an empty deck.
-            evilLeader.deck = new List<string>();
+            // TBD: Give evil a random deck.
+            // evilLeader.decklist = new List<string>();
+            evilLeader.RandomizeDeck(MainMenu.I.difficulty);
         }
 
         // + Skirmish (and Spectate)
@@ -408,8 +412,14 @@ public class DM : MonoBehaviour
             // Create a list for that row for good.
             goodUnits.Add(new List<Unit>());
 
+            // Add good base.
+            goodUnits[i].Add(goodLeader.vitalUnits[i]);
+
             // Create a list for that row for evil.
             evilUnits.Add(new List<Unit>());
+
+            // Add evil base.
+            evilUnits[i].Add(evilLeader.vitalUnits[i]);
         }
     }
 
@@ -569,17 +579,29 @@ public class DM : MonoBehaviour
         // Activate UI.
         UI.I.GameOver(victory);
 
-        // If we won, increment our planet index and save.
-        if (victory)
+        // Campaign?
+        if (gameMode == "Campaign")
         {
-            StarManager.I.planetIndex++;
-            Utility.SaveGame();
+            if (victory)
+                StarManager.I.planetIndex++;
+            else
+                SaveData.I.ResetCampaignSave();
         }
-        // If we lost, reset our progress.
-        else
-        {
-            Utility.ResetSave();
-        }
+
+        // Save.
+        SaveData.I.SaveGame();
+
+        // // If we won, increment our planet index and save.
+        // if (victory)
+        // {
+        //     StarManager.I.planetIndex++;
+        //     Utility.SaveGame();
+        // }
+        // // If we lost, reset our progress.
+        // else
+        // {
+        //     Utility.ResetSave();
+        // }
     }
 
     // Reset the battle map by clearing old units and cards in the air.
@@ -592,7 +614,8 @@ public class DM : MonoBehaviour
         // Units
         foreach (Unit unit in GetAllGoodUnits())
         {
-            Object.Destroy(unit.gameObject);
+            if (unit.role != "Base")
+                Object.Destroy(unit.gameObject);
         }
 
         // Items
@@ -614,7 +637,8 @@ public class DM : MonoBehaviour
         // Units
         foreach (Unit unit in GetAllEvilUnits())
         {
-            Object.Destroy(unit.gameObject);
+            if (unit.role != "Base")
+                Object.Destroy(unit.gameObject);
         }
 
         // Items

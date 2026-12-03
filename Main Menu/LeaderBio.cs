@@ -4,6 +4,9 @@ using System.Collections.Generic;
 public class LeaderBio : MonoBehaviour
 {
     [Header("Leader Bio")]
+    // Can ye play as this leader?
+    public bool playable = false;
+
     // Which star this leader calls home.
     public Star homeStar;
 
@@ -33,25 +36,20 @@ public class LeaderBio : MonoBehaviour
     [TextArea(5, 30)]
     public string abilityDescription;
 
-    // The maximum number of charges this leader may store of their power at a time.
-    public int maxPowerCharges = 5;
-
     // The number of seconds it takes to charge a use of this hero's power.
     public float powerChargeTime = 13f;
 
     [Header("Signature Cards")]
-
     // This leader's signature cards.
     public List<string> signatureCards = new List<string>();
 
     // A list of cooldowns for this leader's signature cards.
     public List<float> signatureCooldowns = new List<float>();
 
-    [Header("Reinforcements")]
-    // Which cards this leader has available as reinforcements.
-    public List<string> reinforcements;
-
     [Header("Cards")]
+    // Card collection connecting with stored data in json.
+    public CardCollection cardCollection;
+
     // This leader's tier one cards.
     public List<string> t1_cards = new List<string>();
 
@@ -74,5 +72,58 @@ public class LeaderBio : MonoBehaviour
     {
         // Connect with main menu's dictionary of leader bios.
         MainMenu.I.leaderBios[myName] = this;
+
+        // Load card collection.
+        if (playable)
+            cardCollection = SaveData.LoadCardCollection(myName);
+    }
+
+    // + Cards
+    // Return a list of this leader's cards.
+    // Combine tier lists up to the given tier.
+    // Note: Input parameter tminusone is 0 indexed, whereas tiers are 1-indexed.
+    public List<string> Cards(int tminusone, bool good = true)
+    {
+        // Initialize list.
+        List<string> cardList = new List<string>();
+
+        // Non check.
+        if (tminusone < 0) return cardList;
+
+        // Tier one.
+        if (tminusone >= 0) cardList.AddRange(t1_cards);
+
+        // Tier two.
+        if (tminusone >= 1) cardList.AddRange(t2_cards);
+
+        // Tier three.
+        if (tminusone >= 2) cardList.AddRange(t3_cards);
+
+        // Tier four.
+        if (tminusone >= 3) cardList.AddRange(t4_cards);
+
+        // Tier five!
+        if (tminusone >= 4) cardList.AddRange(t5_cards);
+
+        // Good looks through cardList for unlocked cards.
+        if (good)
+        {
+            List<string> returnList = new List<string>();
+            foreach (string s in cardList)
+            {
+                if (cardCollection.unlockedCards.Contains(s))
+                    returnList.Add(s);
+            }
+
+            // If no cards are available, default to goblin urchins.
+            if (returnList.Count == 0)
+                returnList.Add("Goblin Urchin");
+
+            // Return.
+            return returnList;
+        } else {
+            // Evil returns full card list.
+            return cardList;
+        }    
     }
 }

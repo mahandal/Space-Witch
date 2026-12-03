@@ -119,7 +119,7 @@ public class StarManager : MonoBehaviour
             // Let's save our progress.
             // Note: This is expected to trigger the first time you go to a star map also.
             // A bit redundant but nbd. Only noting it in case something weird happens cause of it!
-            Utility.SaveGame();
+            SaveData.I.SaveGame();
 
             // Hide the planet screen.
             planetScreen.SetActive(false);
@@ -152,8 +152,8 @@ public class StarManager : MonoBehaviour
         if (currentStarName == "")
         {
             // Set name from save data, if it exists.
-            if (MenuManager.I.saveData != null && MenuManager.I.saveData.currentStarName != "")
-                currentStarName = MenuManager.I.saveData.currentStarName;
+            if (SaveData.I.campaignSave != null && SaveData.I.campaignSave.currentStarName != "")
+                currentStarName = SaveData.I.campaignSave.currentStarName;
             else
                 // Default to starting star.
                 currentStarName = startingStar.myName;
@@ -208,10 +208,10 @@ public class StarManager : MonoBehaviour
         for (int i = 0; i < cardHints.Count; i++)
         {
             // Check if there is a card available for this slot.
-            if (i < star.cards.Count)
+            if (i < prime.cards.Count)
             {
                 // Get the card name.
-                string cardName = star.cards[i];
+                string cardName = prime.cards[i];
 
                 // Load the image.
                 Utility.LoadImage(cardHints[i], "Cards/" + cardName);
@@ -448,7 +448,7 @@ public class StarManager : MonoBehaviour
     public void RestartCampaign()
     {
         // Reset save data.
-        Utility.ResetSave();
+        SaveData.I.ResetCampaignSave();
 
         // Re-load game.
         Utility.LoadGameScene();

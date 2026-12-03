@@ -378,11 +378,11 @@ public class PostGame : MonoBehaviour
 
         // + Stardust
         // Set text.
-        oldStardust.text = MenuManager.I.saveData.stardust.ToString();
-        newStardust.text = MenuManager.I.saveData.stardust.ToString();
+        oldStardust.text = SaveData.I.stardust.ToString();
+        newStardust.text = SaveData.I.stardust.ToString();
 
         // Add score to stardust.
-        MenuManager.I.saveData.stardust += good_score;
+        SaveData.I.stardust += good_score;
 
 
         // +++ Evil
@@ -581,7 +581,7 @@ public class PostGame : MonoBehaviour
             Utility.IncrementText(evilScore, evil_score);
 
             // Stardust
-            Utility.IncrementText(newStardust, MenuManager.I.saveData.stardust);
+            Utility.IncrementText(newStardust, SaveData.I.stardust);
         }
 
         // After 7 seconds, reveal mvp.
@@ -631,7 +631,7 @@ public class PostGame : MonoBehaviour
                     mvpLevelCanvasGroup.gameObject.SetActive(true);
 
                     // Level up card in your deck.
-                    Utility.LevelCardInDeck(MenuManager.I.saveData.decklist, mvp.myName);
+                    Utility.LevelCardInDeck(SaveData.I.campaignSave.decklist, mvp.myName);
                     // MenuManager.I.saveData.LevelUp(mvp.myName);
                 }
             }

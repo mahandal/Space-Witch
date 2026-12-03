@@ -14,7 +14,10 @@ public class MenuManager : MonoBehaviour
 
 
     [Header("Executives")]
-    // The player's saved data.
+    // Handle certain UI elements available globally across all menus.
+    public GlobalUI globalUI;
+
+    // Save data.
     public SaveData saveData;
 
     // Yer grimoire.
@@ -77,6 +80,12 @@ public class MenuManager : MonoBehaviour
         // Initialize settings.
         settings.Initialize();
 
+        // Initialize save data.
+        saveData.Initialize();
+
+        // Initialize global UI.
+        globalUI.Initialize();
+
         // Initialize main menu.
         mainMenu.Initialize();
 
@@ -94,9 +103,6 @@ public class MenuManager : MonoBehaviour
 
         // Initialize tutorial.
         tutorial.Initialize();
-
-        // Load save data.
-        saveData = Utility.GetSaveData();
 
         // Initialize grimoire.
         grimoire.Initialize();

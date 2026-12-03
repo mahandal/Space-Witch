@@ -3,13 +3,7 @@ using System.Collections.Generic;
 
 public partial class Unit
 {
-    [Header("Explore Mode")]
-    // How likely is this explorer to spawn?
-    public float spawnRate = 0.5f;
-
-    // How many credits does this explorer cost to recruit?
-    public int creditCost = -1;
-
+    [Header("Description")]
     // This explorer's description.
     [TextArea(10, 30)]
     public string description;
@@ -20,13 +14,6 @@ public partial class Unit
 
     // Our squad leader, if we are in a squad.
     public Unit squadLeader;
-
-    // [Header("Explorer Specific Stats")]
-    // // How much faster this explorer moves while sprinting.
-    // public float sprintMultiplier = 2f;
-
-    // // How much slower this explorer moves while stealthing.
-    // public float stealthMultiplier = 0.5f;
 
     [Header("States")]
     // Are we currently going toward a specific destination?
@@ -86,16 +73,6 @@ public partial class Unit
     // +++ Initialization
     void InitializeExplorer()
     {
-        // Roll whether this unit should despawn.
-        float spawnRoll = Random.Range(0f, 1f);
-        if (spawnRoll > spawnRate)
-        {
-            // Deactivate game object.
-            gameObject.SetActive(false);
-
-            // Avoid other setup(?)
-            return;
-        }
         // Initialize this unit, connecting its rigid body and whatnot.
         Initialize();
 

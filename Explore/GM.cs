@@ -89,7 +89,7 @@ public class GM : MonoBehaviour
         currentPlanet = p;
 
         // Set resting.
-        resting = new List<string>(MenuManager.I.saveData.decklist);
+        resting = new List<string>(SaveData.I.campaignSave.decklist);
 
         // Pop leader(?) into exploring.
         exploring = new List<string>();
@@ -254,13 +254,13 @@ public class GM : MonoBehaviour
     public bool Recruit()
     {
         // Check credit cost.
-        if (MenuManager.I.saveData.credits < exploree.creditCost) return false;
+        // if (MenuManager.I.saveData.credits < exploree.creditCost) return false;
 
         // Spend credits.
-        MenuManager.I.saveData.credits -= exploree.creditCost;
+        // MenuManager.I.saveData.credits -= exploree.creditCost;
 
         // Add card to deck.
-        MenuManager.I.saveData.decklist.Add(exploree.myName);
+        SaveData.I.campaignSave.decklist.Add(exploree.myName);
 
         // Add to player's squad.
         player.AddToSquad(exploree);
@@ -273,14 +273,14 @@ public class GM : MonoBehaviour
     }
 
     // + Credits
-    public void GainCredits(int creditsGained)
-    {
-        // Gain credits.
-        MenuManager.I.saveData.credits += creditsGained;
+    // public void GainCredits(int creditsGained)
+    // {
+    //     // Gain credits.
+    //     MenuManager.I.saveData.credits += creditsGained;
 
-        // Flash credits symbol.
-        ExploreUI.I.FlashCredits();
-    }
+    //     // Flash credits symbol.
+    //     ExploreUI.I.FlashCredits();
+    // }
 
     // + Spawning
     // Spawn a new unit.
