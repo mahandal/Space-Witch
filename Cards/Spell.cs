@@ -75,6 +75,47 @@ public class Spell : MonoBehaviour
             }
         }
 
+        // Horn of Attack
+        if (spell.GetBaseName() == "Horn of Attack")
+        {
+            foreach (Unit target in targets)
+            {
+                // Ignore non-units.
+                if (target.cardType != "Unit") continue;
+
+                // Set aggression.
+                target.aggression = 1;
+
+                // Set direction.
+                if (spell.good && target.direction < 0)
+                    target.SetDirection(1);
+                if (!spell.good && target.direction > 0)
+                    target.SetDirection(1);
+            }       
+        }
+
+        // Horn of Retreat
+        if (spell.GetBaseName() == "Horn of Retreat")
+        {
+            foreach (Unit target in targets)
+            {
+                // Ignore non-units.
+                if (target.cardType != "Unit") continue;
+                
+                // Reset target.
+                target.target = null;
+
+                // Set aggression.
+                target.aggression = -1;
+
+                // Set direction.
+                if (spell.good && target.direction > 0)
+                    target.SetDirection(-1);
+                if (!spell.good && target.direction < 0)
+                    target.SetDirection(1);
+            }
+        }
+
         // Promotion
         if (spell.GetBaseName() == "Promotion")
         {
