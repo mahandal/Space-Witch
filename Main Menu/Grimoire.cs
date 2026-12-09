@@ -8,10 +8,6 @@ using TMPro;
 // Unlock, favorite, and hide cards here.
 public class Grimoire : MonoBehaviour
 {
-    [Header("Grimoire")]
-    // Which hero we're looking at.
-    public string currentHero;
-
     [Header("Mini-Cards")]
     // The mini cards in the middle.
     public List<MiniCard> minicards;
@@ -40,12 +36,22 @@ public class Grimoire : MonoBehaviour
     // Parent object of the buttons that show up when ye select a card.
     public GameObject selectedParent;
 
-    // The button to unlock a card.
-    public Button unlockButton;
+    // The button to learn a card.
+    public Button learnButton;
+
+    // The button to forget a card.
+    public Button forgetButton;
 
     [Header("Stardust")]
     // Text object for yer stardust count.
     public TMP_Text stardustText;
+
+    [Header("Choose Hero")]
+    // The portrait of yer currently selected hero.
+    public Image heroPortrait;
+
+    // Parent object of the choose hero screen.
+    public GameObject chooseHeroScreen;
 
     // Singleton
     public static Grimoire I;
@@ -55,6 +61,9 @@ public class Grimoire : MonoBehaviour
     {
         // Singleton.
         I = this;
+
+        // Hide what should not be.
+        chooseHeroScreen.SetActive(false);
     }
 
     // Open the Grimoire.
@@ -67,17 +76,7 @@ public class Grimoire : MonoBehaviour
         Deselect();
 
         // Pull hero from skirmish settings.
-        currentHero = MainMenu.I.skirmishHero;
-
-        // Get leader bio.
-        LeaderBio bio = MainMenu.I.leaderBios[currentHero];
-
-        // Get card list.
-        cards = new List<string>(bio.t1_cards);
-        foreach (string s in bio.t2_cards) cards.Add(s);
-        foreach (string s in bio.t3_cards) cards.Add(s);
-        foreach (string s in bio.t4_cards) cards.Add(s);
-        foreach (string s in bio.t5_cards) cards.Add(s);
+        B_ChooseHero(MainMenu.I.skirmishHero);
 
         // Load first page.
         LoadFirstPage();
@@ -92,6 +91,13 @@ public class Grimoire : MonoBehaviour
     // Load the first page of cards.
     public void LoadFirstPage()
     {
+        // + Card list
+        // Get leader bio.
+        LeaderBio bio = MainMenu.I.leaderBios[MainMenu.I.skirmishHero];
+
+        // Get card list.
+        cards = bio.AllCards();
+
         // + Load mini cards.
         // Set page index to 0.
         pageIndex = 0;
@@ -104,7 +110,7 @@ public class Grimoire : MonoBehaviour
     public void LoadCards()
     {
         // Get current card collection.
-        CardCollection cardCollection = CardCollection.Get(currentHero);
+        CardCollection cardCollection = CardCollection.Get(MainMenu.I.skirmishHero);
 
         // Loop through each mini card.
         for (int i = 0; i < minicards.Count; i++)
@@ -192,19 +198,62 @@ public class Grimoire : MonoBehaviour
     }    
 
     // + Buttons
-    // Unlock the currently selected card
-    public void UnlockCard()
+
+    // Open the screen to choose which hero yer choosing cards fer.
+    public void B_OpenHeroScreen()
+    {
+        // SFX
+        DJ.I.PlaySound("Snap");
+
+        // Open hero screen.
+        chooseHeroScreen.SetActive(true);
+    }
+
+    // Choose a hero!
+    public void B_ChooseHero(string heroName)
+    {
+        // SFX
+        DJ.I.PlaySound("Snap");
+
+        // Set current hero.
+        MainMenu.I.skirmishHero = heroName;
+
+        // Load hero portrait.
+        Utility.LoadImage(heroPortrait, "Leaders/" + heroName);
+
+        // Go to the first page for this hero.
+        LoadFirstPage();
+
+        // Close hero screen.
+        B_CloseHeroScreen();
+    }
+
+    // Close the choose hero screen.
+    public void B_CloseHeroScreen()
+    {
+        // SFX
+        DJ.I.PlaySound("Snap");
+
+        // Close hero screen.
+        chooseHeroScreen.SetActive(false);
+    }
+
+    // Unlock the currently selected card.
+    public void B_Learn()
     {
         // Null check.
         if (selectedCardName == "") return;
 
         // Get leader bio.
-        LeaderBio leaderBio = MainMenu.I.leaderBios[currentHero];
+        LeaderBio leaderBio = MainMenu.I.leaderBios[MainMenu.I.skirmishHero];
 
         // Avoid adding card twice.
         if (leaderBio.cardCollection.unlockedCards.Contains(selectedCardName)) return;
 
-        // TBD: Check if we can afford it!
+        // TBD: Cost stardust!
+
+        // SFX
+        DJ.I.PlaySound("Snap 2");
 
         // Unlock card.
         leaderBio.cardCollection.unlockedCards.Add(selectedCardName);
@@ -219,10 +268,43 @@ public class Grimoire : MonoBehaviour
         SelectCard(selectedCardIndex);
     }
 
+    // Lock the currently selected card.
+    public void B_Forget()
+    {
+        // Null check.
+        if (selectedCardName == "") return;
+
+        // Get leader bio.
+        LeaderBio leaderBio = MainMenu.I.leaderBios[MainMenu.I.skirmishHero];
+
+        // Avoid forgetting twice.
+        if (!leaderBio.cardCollection.unlockedCards.Contains(selectedCardName)) return;
+
+        // TBD: Refund stardust!
+
+        // SFX
+        DJ.I.PlaySound("Snap 2");
+
+        // Lock card.
+        leaderBio.cardCollection.unlockedCards.Remove(selectedCardName);
+
+        // Save.
+        SaveData.I.SaveGame();
+
+        // Clear selection.
+        Deselect();
+
+        // Re-load card.
+        LoadCards();
+    }
+
     // Select the mini card at the given index.
     // Called when ye click on a card.
     public void SelectCard(int index)
     {
+        // SFX
+        DJ.I.PlaySound("Snap");
+
         // Deselect previous card.
         Deselect();
 
@@ -232,8 +314,11 @@ public class Grimoire : MonoBehaviour
         // Set card name.
         selectedCardName = minicards[index].nameText.text;
 
-        // Reveal buttons
-        unlockButton.gameObject.SetActive(!MainMenu.I.leaderBios[currentHero].cardCollection.unlockedCards.Contains(selectedCardName));
+        // Reveal buttons.
+        LeaderBio leaderBio = MainMenu.I.leaderBios[MainMenu.I.skirmishHero];
+        bool cardUnlocked = leaderBio.cardCollection.unlockedCards.Contains(selectedCardName);
+        learnButton.gameObject.SetActive(!cardUnlocked);
+        forgetButton.gameObject.SetActive(cardUnlocked);
         selectedParent.SetActive(true);
 
         // Highlight
@@ -243,6 +328,10 @@ public class Grimoire : MonoBehaviour
     // Inspect the currently selected card.
     public void B_Inspect()
     {
+        // SFX
+        DJ.I.PlaySound("Snap");
+
+        // Open inspection screen.
         Inspection.I.InspectCard(selectedCardName);
     }
 
@@ -264,6 +353,12 @@ public class Grimoire : MonoBehaviour
 
         if (cardsNeeded > cards.Count) return;
 
+        // SFX
+        DJ.I.PlaySound("Snap");
+
+        // Deselect.
+        Deselect();
+
         // Increment pageIndex.
         pageIndex++;
 
@@ -277,6 +372,12 @@ public class Grimoire : MonoBehaviour
         // Can't go back from the first page.
         if (pageIndex == 0) return;
 
+        // SFX
+        DJ.I.PlaySound("Snap");
+
+        // Deselect.
+        Deselect();
+        
         // Decrement page index.
         pageIndex--;
 

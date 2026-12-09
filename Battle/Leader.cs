@@ -1046,7 +1046,7 @@ public partial class Leader : MonoBehaviour
         LeaderBio leaderBio = MainMenu.I.leaderBios[myName];
 
         // Get list of available cards.
-        List<string> cards = leaderBio.Cards(StarManager.I.planetIndex, good);
+        List<string> cards = leaderBio.UnlockedCards(StarManager.I.planetIndex, good);
 
         // Clear deck.
         decklist.Clear();

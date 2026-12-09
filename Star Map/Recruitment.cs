@@ -54,7 +54,7 @@ public class Recruitment : MonoBehaviour
 
         // Generate home pack.
         LeaderBio leaderBio = MainMenu.I.leaderBios[DM.I.goodLeader.myName];
-        homeCards = leaderBio.Cards(StarManager.I.planetIndex);
+        homeCards = leaderBio.UnlockedCards(StarManager.I.planetIndex);
         packs[0].GeneratePack(homeCards);
         packCosts[0] = Random.Range(0, upperBound / 2);
         packCostTexts[0].text = "0";
@@ -66,7 +66,7 @@ public class Recruitment : MonoBehaviour
 
         // Generate mercenary pack.
         LeaderBio mercBio = MainMenu.I.leaderBios["Mercenaries"];
-        packs[2].GeneratePack(mercBio.Cards(StarManager.I.planetIndex));
+        packs[2].GeneratePack(mercBio.UnlockedCards(StarManager.I.planetIndex));
         packCosts[2] = Random.Range(0, upperBound * 2);
         packCostTexts[2].text = "0";
 

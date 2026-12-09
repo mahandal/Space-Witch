@@ -82,7 +82,7 @@ public class LeaderBio : MonoBehaviour
     // Return a list of this leader's cards.
     // Combine tier lists up to the given tier.
     // Note: Input parameter tminusone is 0 indexed, whereas tiers are 1-indexed.
-    public List<string> Cards(int tminusone, bool good = true)
+    public List<string> UnlockedCards(int tminusone = 4, bool good = true)
     {
         // Initialize list.
         List<string> cardList = new List<string>();
@@ -125,5 +125,34 @@ public class LeaderBio : MonoBehaviour
             // Evil returns full card list.
             return cardList;
         }    
+    }
+
+
+    // Return a list of this leader's cards.
+    public List<string> AllCards(int tminusone = 4)
+    {
+        // Initialize list.
+        List<string> cardList = new List<string>();
+
+        // Non check.
+        if (tminusone < 0) return cardList;
+
+        // Tier one.
+        if (tminusone >= 0) cardList.AddRange(t1_cards);
+
+        // Tier two.
+        if (tminusone >= 1) cardList.AddRange(t2_cards);
+
+        // Tier three.
+        if (tminusone >= 2) cardList.AddRange(t3_cards);
+
+        // Tier four.
+        if (tminusone >= 3) cardList.AddRange(t4_cards);
+
+        // Tier five!
+        if (tminusone >= 4) cardList.AddRange(t5_cards);
+
+        // Return!
+        return cardList;  
     }
 }
