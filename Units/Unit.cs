@@ -543,8 +543,7 @@ public partial class Unit : MonoBehaviour
             if (spawnTimer <= 0f)
             {
                 // Produce a unit!
-                // Produce();
-                Unit myBaby = GetLeader().SpawnUnit(producedUnit, currentTile, level);
+                Unit myBaby = GetLeader().SpawnUnit(producedUnit, currentTile, level, 0.1f);
 
                 // Reset spawn timer.
                 spawnTimer = timePerSpawn;
@@ -761,10 +760,15 @@ public partial class Unit : MonoBehaviour
     // Targets the enemy unit, if a valid one is found.
     public void LookForEnemy()
     {
-        // Reset our target(?)
+        // Reset target if target is dying.
         if (target != null && target.state < 1)
             target = null;
 
+        // Reset target if target has joined our side.
+        if (target != null && target.good == good)
+            target = null;
+
+        // Reset target if target is out of range.
         if (target != null)
         {
             float distance = Mathf.Abs(target.transform.position.x - transform.position.x);
