@@ -288,9 +288,9 @@ public partial class Leader : MonoBehaviour
 
         // Difficulty.
         if (MainMenu.I.difficulty < 0 && good)
-            secondsPerMana *= Mathf.Pow(0.99f, MainMenu.I.difficulty);
+            secondsPerMana *= Mathf.Pow(0.87f, MainMenu.I.difficulty);
         if (MainMenu.I.difficulty > 0 && !good)
-            secondsPerMana *= Mathf.Pow(0.99f, -MainMenu.I.difficulty);
+            secondsPerMana *= Mathf.Pow(0.87f, -MainMenu.I.difficulty);
 
         // Set mana timer.
         manaTimer = secondsPerMana;
