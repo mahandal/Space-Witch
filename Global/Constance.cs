@@ -25,22 +25,42 @@ public class Constance : MonoBehaviour
     // + Levels
     public int RandomLevel(int powerLevel = 0)
     {
-        // Default to level 2.
+        // Initialize level.
         int level = 2;
 
-        // Roll for higher level.
-        int d100 = Random.Range(1, 101);
+        // Roll.
+        int d1000 = Random.Range(1, 1001);
 
-        // 80% level 2
-        // 15% level 3
-        // 4% level 4
-        // 1% level 5
-        if (d100 > 80 && d100 < 95)
+        // 1% level 1
+        // 50% level 2
+        // 20% level 3
+        // 15% level 4
+        // 5% level 5
+        // 4% level 6
+        // 3% level 7
+        // 1.5% level 8
+        // 0.5% level 9
+        // 0.1% level 10
+        if (d1000 < 10)
+            level = 1;
+        else if (d1000 < 510)
+            level = 2;
+        else if (d1000 < 710)
             level = 3;
-        else if (d100 >= 95 && d100 < 100)
+        else if (d1000 < 860)
             level = 4;
-        else if (d100 == 100)
+        else if (d1000 < 910)
             level = 5;
+        else if (d1000 < 950)
+            level = 6;
+        else if (d1000 < 980)
+            level = 7;
+        else if (d1000 < 995)
+            level = 8;
+        else if (d1000 < 1000)
+            level = 9;
+        else if (d1000 == 1000)
+            level = 10;
 
         // Power level?
         level += powerLevel;

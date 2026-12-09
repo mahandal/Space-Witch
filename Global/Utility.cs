@@ -13,8 +13,8 @@ public class Utility : MonoBehaviour
     // + Level Scaling
     public static float LevelScalar(int level = 2)
     {
-        // Gain 30% per level above the first.
-        return 1f + (0.3f * (level - 1));
+        // Gain 13% per level above the first.
+        return 1f + (0.13f * (level - 1));
     }
 
 

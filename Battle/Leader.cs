@@ -206,11 +206,11 @@ public partial class Leader : MonoBehaviour
         maxHealth = DM.I.startingHealth;
 
         // + Difficulty
-        // Gain +30% health per difficulty level.
+        // Gain +13% health per difficulty level.
         if (MainMenu.I.difficulty < 0 && good)
-            maxHealth = Mathf.RoundToInt(maxHealth * (1 + 0.3f * -MainMenu.I.difficulty));
+            maxHealth = Mathf.RoundToInt(maxHealth * (1 + 0.13f * -MainMenu.I.difficulty));
         if (MainMenu.I.difficulty > 0 && !good)
-            maxHealth = Mathf.RoundToInt(maxHealth * (1 + 0.3f * MainMenu.I.difficulty));
+            maxHealth = Mathf.RoundToInt(maxHealth * (1 + 0.13f * MainMenu.I.difficulty));
 
         // + Hero Ability: Wubalin Brightforge
         // Gain +30% health.
@@ -285,6 +285,12 @@ public partial class Leader : MonoBehaviour
             secondsPerMana = DM.I.secondsPerMana / StarManager.I.currentStar.goodManaScaling;
         else
             secondsPerMana = DM.I.secondsPerMana / StarManager.I.currentStar.evilManaScaling * (1f - 0.1f * StarManager.I.planetIndex);
+
+        // Difficulty.
+        if (MainMenu.I.difficulty < 0 && good)
+            secondsPerMana *= Mathf.Pow(0.99f, MainMenu.I.difficulty);
+        if (MainMenu.I.difficulty > 0 && !good)
+            secondsPerMana *= Mathf.Pow(0.99f, -MainMenu.I.difficulty);
 
         // Set mana timer.
         manaTimer = secondsPerMana;

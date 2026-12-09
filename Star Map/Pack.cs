@@ -12,18 +12,6 @@ public class Pack : MonoBehaviour
     // Randomly generate a new pack of cards.
     public void GeneratePack(List<string> availableCards)
     {
-        // // Look through cardList for unlocked cards.
-        // List<string> availableCards = new List<string>();
-        // foreach (string s in cardList)
-        // {
-        //     if (MenuManager.I.saveData.unlockedCards.Contains(s))
-        //         availableCards.Add(s);
-        // }
-
-        // // If no cards are available, default to goblin urchins.
-        // if (availableCards.Count == 0)
-        //     availableCards.Add("Goblin Urchin");
-
         // Decide how many cards this pack will have.
         int cardCount = Random.Range(1, StarManager.I.planetIndex + 5);
 
