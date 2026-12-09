@@ -137,7 +137,7 @@ public class DM : MonoBehaviour
         // + Tutorial
         if (gameMode == "Tutorial")
         {
-            timeLimit = 60;
+            // timeLimit = 60;
             startingHealth = 100;
         }
 
@@ -145,7 +145,7 @@ public class DM : MonoBehaviour
         if (gameMode == "Campaign")
         {
             // Set time limit.
-            timeLimit = StarManager.I.GetTimeLimit();
+            // timeLimit = StarManager.I.GetTimeLimit();
 
             // Set starting health.
             startingHealth = StarManager.I.GetStartingHealth();
@@ -165,7 +165,7 @@ public class DM : MonoBehaviour
         if (gameMode == "Skirmish" || gameMode == "Spectate")
         {
             // Randomize time limit.
-            timeLimit = Random.Range(60, 600);
+            // timeLimit = Random.Range(60, 300);
 
             // Randomize starting health.
             // Note: Difficulty adds to health in leader's NewBattle.
@@ -175,7 +175,7 @@ public class DM : MonoBehaviour
         // + Goldfish
         if (gameMode == "Goldfish")
         {
-            timeLimit = Random.Range(180, 1200);
+            // timeLimit = Random.Range(180, 1200);
             startingHealth = Random.Range(100, 5000);
         }
 
@@ -191,15 +191,16 @@ public class DM : MonoBehaviour
         }
 
         // + Difficulty
-        if (MainMenu.I.difficulty > 0)
-        {
-            timeLimit *= 1f + (0.1f * MainMenu.I.difficulty);
-        }
+        // if (MainMenu.I.difficulty > 0)
+        //     timeLimit *= 1f + (0.1f * MainMenu.I.difficulty);
 
         // +
 
         // Go to the battle map.
         MenuManager.I.GoToBattleMap();
+
+        // Set time limit.
+        timeLimit = DJ.I.musicSource.clip.length;
 
         // Leaders prepare for battle.
         goodLeader.NewBattle();
