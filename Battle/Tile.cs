@@ -53,6 +53,7 @@ public class Tile : MonoBehaviour
     // Fixed update.
     void FixedUpdate()
     {
+        // + Outline
         // Check if the player is playing a card.
         if (InputBattle.I.selectedCard != null)
         {

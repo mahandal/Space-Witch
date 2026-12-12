@@ -302,8 +302,73 @@ public class PostGame : MonoBehaviour
             Utility.LoadImage(background, imageFilePath);
 
             // Set header.
-            header.text = "GOOD VICTORY!";
             header.color = new Color(0.26f, 0.62f, 0.58f);
+            // header.text = "GOOD VICTORY!";
+            int d100 = Random.Range(1, 101);
+            if (e.currentHealth <= 0f)
+            {
+                if (d100 == 1)
+                    header.text = e.myName + " slain!";
+                else if (d100 == 2)
+                    header.text = e.myName + " is done for!";
+                else if (d100 == 3)
+                    header.text = "The peoples' vengeance has been sated with the death of " + e.myName + "!";
+                else if (d100 < 10)
+                    header.text = "Boss defeated!";
+                else if (d100 < 20)
+                    header.text = "Ye got em!";
+                else if (d100 < 30)
+                    header.text = e.myName + " defeated!";
+                else if (d100 < 40)
+                    header.text = g.myName + " overcomes " + e.myName + "!";
+                else if (d100 < 50)
+                    header.text = g.myName + " has ousted " + e.myName + "!";
+                else if (d100 < 60)
+                    header.text = g.myName + " has bested " + e.myName + "!";
+                else if (d100 < 70)
+                    header.text = g.myName + " destroys " + e.myName + "!";
+                else if (d100 < 80)
+                    header.text = g.myName + " has ended the evil reign of " + e.myName + "!";
+                else if (d100 < 90)
+                    header.text = "Mission Accomplished!";
+                else
+                    header.text = "Villain Vanquished!";
+            }
+            else
+            {
+                if (d100 == 1)
+                    header.text = g.myName + " completed the ritual!";
+                else if (d100 == 2)
+                    header.text = g.myName + " saved the day!";
+                else if (d100 == 3)
+                    header.text = "Thanks " + g.myName + "!";
+                else if (d100 == 4)
+                    header.text = "Planet liberated!";
+                else if (d100 == 5)
+                    header.text = "Realm rescued!";
+                else if (d100 == 6)
+                    header.text = "Party time!";
+                else if (d100 < 10)
+                    header.text = "Ritual Complete!";
+                else if (d100 < 20)
+                    header.text = "Ye survived!";
+                else if (d100 < 30)
+                    header.text = "Ye have triumphed!";
+                else if (d100 < 40)
+                    header.text = "And yet, ye persisted!";
+                else if (d100 < 50)
+                    header.text = "Yer a hero!";
+                else if (d100 < 60)
+                    header.text = "Win";
+                else if (d100 < 70)
+                    header.text = "Success!";
+                else if (d100 < 80)
+                    header.text = "Time to party!";
+                else if (d100 < 90)
+                    header.text = "Victory!";
+                else
+                    header.text = "Good victory!";
+            }
         }
         // Defeat
         else
@@ -312,9 +377,37 @@ public class PostGame : MonoBehaviour
             string imageFilePath = "Defeat/Loss " + UnityEngine.Random.Range(1, 101).ToString();
             Utility.LoadImage(background, imageFilePath);
 
-            // Set header text.
-            header.text = "YE LOST!";
+            // Set header.
             header.color = Color.red;
+            // header.text = "YE LOST!";
+            int d100 = Random.Range(1, 101);
+
+            if (d100 == 1)
+                header.text = e.myName + " victory!";
+            else if (d100 == 2)
+                header.text = e.myName + " has won!";
+            else if (d100 == 3)
+                header.text = e.myName + " has bested ye!";
+            else if (d100 < 10)
+                header.text = "Ye lost!";
+            else if (d100 < 20)
+                header.text = "Mission failed!";
+            else if (d100 < 30)
+                header.text = "Evil has triumphed!";
+            else if (d100 < 40)
+                header.text = "Noooooooo...";
+            else if (d100 < 50)
+                header.text = "Not again!";
+            else if (d100 < 60)
+                header.text = "Not this one!";
+            else if (d100 < 70)
+                header.text = "Loss";
+            else if (d100 < 80)
+                header.text = "Learning Experience";
+            else if (d100 < 90)
+                header.text = "Lesson learned!";
+            else
+                header.text = "Defeat!";
         }
 
         // Enable background image.

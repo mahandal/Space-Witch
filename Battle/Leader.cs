@@ -820,9 +820,80 @@ public partial class Leader : MonoBehaviour
             if (claimedTile.structure != null && claimedTile.structure.good != good) continue;
 
             // Claim tile.
-            // claimedTile.claim = direction;
             claimedTile.Claim(direction);
         }
+    }
+
+    // Lose claim of tiles in the row of the given tile.
+    // Called when a structure dies.
+    public void LoseClaim(Tile lostTile)
+    {
+        // Remember the x coordinate of our furthest out structure.
+        int furthestStructureX = GetFurthestStructureX(lostTile.y);
+
+        // Good.
+        if (good)
+        {
+            // Loop through each tile, starting 2 after our furthest out tile.
+            for (int i = furthestStructureX + 2; i < DM.I.gridWidth; i++)
+            {
+                // Get tile.
+                Tile tile = DM.I.GetTile(i, lostTile.y);
+
+                // Unclaim, if claimed.
+                if (tile.claim > 0)
+                    tile.Claim(0);
+            }
+        }
+
+        // Evil.
+        if (!good)
+        {
+            // Loop through each tile, starting 2 after our furthest out tile.
+            for (int i = furthestStructureX - 2; i >= 0; i--)
+            {
+                // Get tile.
+                Tile tile = DM.I.GetTile(i, lostTile.y);
+
+                // Unclaim, if claimed.
+                if (tile.claim < 0)
+                    tile.Claim(0);   
+            }
+        }
+    }
+
+    // Get the x coordinate of our furthest out structure in the given lane.
+    public int GetFurthestStructureX(int row)
+    {
+        if (good)
+        {
+            // Good.
+            // Loop through each tile from right to left.
+            for (int i = DM.I.gridWidth - 1; i >= 0; i--)
+            {
+                // Get tile.
+                Tile tile = DM.I.GetTile(i, row);
+
+                // Structure?
+                if (tile.structure != null && tile.structure.good == good)
+                    return i;
+            }
+        } else {
+            // Evil.
+            // Loop through each tile from left to right.
+            for (int i = 0; i < DM.I.gridWidth; i++)
+            {
+                // Get tile.
+                Tile tile = DM.I.GetTile(i, row);
+
+                // Structure?
+                if (tile.structure != null && tile.structure.good == good)
+                    return i;
+            }
+        }
+
+        // Should not reach here, as we should always find our base structures at least.
+        return -1;
     }
 
     // Returns true if the given tile is visible by at least one of our units.

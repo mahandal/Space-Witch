@@ -789,6 +789,9 @@ public partial class Unit : MonoBehaviour
             // Ignore spells and items.
             if (enemy.cardType == "Spell" || enemy.cardType == "Item") continue;
 
+            // Only aggressive units attack structures.
+            if (cardType == "Unit" && enemy.cardType == "Structure" && aggression < 1) continue;
+
             // Ignore units behind us.
             if (direction == 1 && transform.position.x > enemy.transform.position.x)
                 continue;
@@ -873,6 +876,9 @@ public partial class Unit : MonoBehaviour
         {
             // Gain mana.
             GetLeader().GatherMana(item.manaCost, item);
+
+            // Gain power.
+            GetLeader().GainPower(item.manaCost, item);
 
             // Count flowers.
             manaGathered += item.manaCost;
@@ -1203,6 +1209,16 @@ public partial class Unit : MonoBehaviour
             return;
         }
 
+        // Structures.
+        if (cardType == "Structure" && currentTile != null && currentTile.structure == this)
+        {
+            // Clear tile's structure.
+            currentTile.structure = null;
+            
+            // Lose claim of tiles.
+            GetLeader().LoseClaim(currentTile);
+        }
+
         // On death triggers.
         OnDeath();
 
@@ -1264,10 +1280,8 @@ public partial class Unit : MonoBehaviour
         if (good)
             visionCircle.gameObject.SetActive(true);
 
-        // Claim tiles?
-        if (role == "Base")
-            GetLeader().ClaimTiles(currentTile, 4);
-        else if (cardType == "Structure")
+        // Structures claim tiles.
+        if (cardType == "Structure")
             GetLeader().ClaimTiles(currentTile, 2);
 
         // Structure on structure?
@@ -1279,6 +1293,8 @@ public partial class Unit : MonoBehaviour
             // Level up?
             if (currentTile.structure.GetBaseName() == GetBaseName())
             {
+                currentTile.structure.LevelUp();
+
                 // Roll.
                 int d100 = Random.Range(1, 101);
 
