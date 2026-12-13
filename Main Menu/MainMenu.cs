@@ -554,7 +554,6 @@ public class MainMenu : MonoBehaviour
         LeaderBio bio = leaderBios["Goldfish"];
 
         // Go to random planet.
-        // StarManager.I.GoToRandomPlanet(difficulty);
         GoToRandomPlanet();
 
         // Load leaders.
@@ -578,7 +577,6 @@ public class MainMenu : MonoBehaviour
         DM.I.gameMode = "Spectate";
 
         // Go to random planet.
-        // StarManager.I.GoToRandomPlanet(difficulty);
         GoToRandomPlanet();
 
         // Get random evil leader.
@@ -589,15 +587,6 @@ public class MainMenu : MonoBehaviour
 
         // Load yer hero for battle mode.
         DM.I.goodLeader.LoadBio(bio);
-
-        // Initialize good's reinforcements to tier one.
-        // DM.I.goodLeader.reinforcements = new List<string>(bio.t1_cards);
-        
-        // // Add more tiers at higher planet index.
-        // if (StarManager.I.planetIndex >= 1) Utility.Append(DM.I.goodLeader.reinforcements, bio.t2_cards);
-        // if (StarManager.I.planetIndex >= 2) Utility.Append(DM.I.goodLeader.reinforcements, bio.t3_cards);
-        // if (StarManager.I.planetIndex >= 3) Utility.Append(DM.I.goodLeader.reinforcements, bio.t4_cards);
-        // if (StarManager.I.planetIndex >= 4) Utility.Append(DM.I.goodLeader.reinforcements, bio.t5_cards);
 
         // Randomize decks.
         DM.I.goodLeader.RandomizeDeck(-difficulty);
