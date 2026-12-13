@@ -44,6 +44,10 @@ public class Star : MonoBehaviour
     // This star's highlight.
     public GameObject highlight;
 
+    // Tips
+    public GameObject tip;
+    public GameObject selectedTip;
+
     void Awake()
     {
         // Get image.
@@ -59,17 +63,33 @@ public class Star : MonoBehaviour
     // - Hidden: Locked.
     public void SetStarOpacity()
     {
-        // Set to active, so we can deactivate stars that are not available.
+        // Set to active, then deactivate stars that are not available.
         gameObject.SetActive(true);
 
         // Check if this is the current star
         if (this == StarManager.I.currentStar)
-            image.color = new Color (1f, 1f, 1f, 1f);
+        {
+            // Alpha.
+            image.color = new Color (1f, 1f, 1f, 0.5f);
+
+            // Disable tips.
+            if (tip != null) tip.SetActive(false);
+            if (selectedTip != null) selectedTip.SetActive(false);
+        }
         // Check if this star is in the list of stars we can fly to.
         else if (StarManager.I.currentStar.nextStars.Contains(this))
-            image.color = new Color (1f, 1f, 1f, 0.5f);
+        {
+            // Alpha.
+            image.color = new Color (1f, 1f, 1f, 1f);
+
+            // Enable tips.
+            if (tip != null) tip.SetActive(true);
+            if (selectedTip != null) selectedTip.SetActive(true);
+        }
         else
+        {
             gameObject.SetActive(false);
+        }
 
         // Recurse on next stars.
         foreach (Star child in nextStars)
@@ -119,7 +139,7 @@ public class Star : MonoBehaviour
         // Tell our manager we're selected.
         StarManager.I.SelectStar(this);
 
-        // Highlight visually.
+        // Highlight.
         highlight.SetActive(true);
     }
 
