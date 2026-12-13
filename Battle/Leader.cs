@@ -943,7 +943,7 @@ public partial class Leader : MonoBehaviour
             manaGained /= 2;
 
         // Gain mana.
-        GatherMana(structure.manaCost, structure);
+        GatherMana(manaGained, structure);
     }
 
     // + Mana
