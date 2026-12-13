@@ -771,8 +771,16 @@ public partial class Unit : MonoBehaviour
         // Reset target if target is out of range.
         if (target != null)
         {
+            // Find distance between us and our target.
             float distance = Mathf.Abs(target.transform.position.x - transform.position.x);
-            if (distance > (range * 1.5f))
+
+            // Units (but not structures) gain a buffer to hit units running away from them.
+            float effectiveRange = range;
+            if (cardType == "Unit")
+                effectiveRange *= 1.3f;
+
+            // Reset target if they are out of our range.
+            if (distance > effectiveRange)
                 target = null;
         }
             
