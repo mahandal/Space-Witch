@@ -469,9 +469,12 @@ public class UI : MonoBehaviour
 
 
     // + Post game
-    // (Delegate to PostGame.cs)
     public void GameOver(bool victory)
     {
+        // Reset cursor.
+        ResetCursor();
+
+        // Delegate to PostGame.cs
         postGame.GameOver(victory);
     }
 
