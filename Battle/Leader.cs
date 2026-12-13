@@ -1184,7 +1184,7 @@ public partial class Leader : MonoBehaviour
         decklist.Clear();
 
         // Roll deck size.
-        int deckSize = Random.Range(1, Mathf.Max(2, powerLevel));
+        int deckSize = Random.Range(1, 12 + Mathf.Max(2, powerLevel));
 
         // Loop once for each card.
         for (int i = 0; i < deckSize; i++)
