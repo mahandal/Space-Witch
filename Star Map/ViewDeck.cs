@@ -197,7 +197,7 @@ public class ViewDeck : MonoBehaviour
         stardustText.text = SaveData.I.stardust.ToString();
 
         // Set cost to level.
-        cost = (int)Mathf.Pow(10, inspectedUnit.level);
+        cost = (int)Mathf.Pow(5, inspectedUnit.level);
         costText.text = cost.ToString();
 
         // Set stardust gained from sending home.
