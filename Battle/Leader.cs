@@ -925,6 +925,27 @@ public partial class Leader : MonoBehaviour
             return DM.I.GetAllEvilUnits();
     }
 
+    // Sell a structure.
+    public void Sell(Unit structure)
+    {
+        // Demolish structure.
+        structure.BeginDying();
+
+        // Regain half of the structure's cost.
+        int manaGained = structure.manaCost / 2;
+
+        // Dwarves regain full mana when selling structures.
+        if (homeStar.myName == "Bedegraine")
+            manaGained = structure.manaCost;
+
+        // Structures below half health sell for half.
+        if (structure.currentHealth / structure.maxHealth < 0.5f)
+            manaGained /= 2;
+
+        // Gain mana.
+        GatherMana(structure.manaCost, structure);
+    }
+
     // + Mana
     
     // Generate a mana, with feedback at the location of the given unit.

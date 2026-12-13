@@ -92,8 +92,9 @@ public class InputBattle : MonoBehaviour
                 if (structure != null && structure.state > 0 && structure.role != "Base")
                 {
                     // Sell!
-                    structure.GetLeader().GatherMana(structure.manaCost, structure);
-                    structure.BeginDying();
+                    DM.I.goodLeader.Sell(structure);
+                    // structure.GetLeader().GatherMana(structure.manaCost, structure);
+                    // structure.BeginDying();
                 }
             }
             // + Leader abilities
