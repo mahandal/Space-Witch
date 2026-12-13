@@ -44,11 +44,11 @@ public partial class Leader
         // Pick which tile to play the card in.
         Tile tile = GetTileToPlay(cardName);
 
-        // If we can't find a tile, skip playing this card.
+        // If we can't find a tile, discard this card.
         if (tile == null)
         {
             if (!signatureCard)
-                IncrementIndexOfNextCard();
+                Discard(indexOfNextCard);
             return;
         }
 
@@ -75,13 +75,28 @@ public partial class Leader
         // Spells are special!
         if (card.cardType == "Spell")
         {
-            // Find closest enemy.
-            Unit e = FindClosestVisibleEnemy();
+            // Blessings
+            if (card.role == "Blessing")
+            {
+                // Find a still target, so we won't miss!
+                Unit friend = FindStillAlly();
 
-            // Return their tile!
-            // Note: If no enemy is visible, spell will be played like other cards instead.
-            if (e != null)
-                return e.currentTile;
+                // Return their tile!
+                // Note: We shouldn't fail to find a target?
+                if (friend != null)
+                    return friend.currentTile;
+            }
+            // Hexes & Curses
+            else
+            {
+                // Find closest enemy.
+                Unit e = FindClosestVisibleEnemy();
+
+                // Return their tile!
+                // Note: If no enemy is visible, spell will be played like other cards instead.
+                if (e != null)
+                    return e.currentTile;
+            }
         }
 
         // Personality.
@@ -525,5 +540,25 @@ public partial class Leader
 
         // Return.
         return closestUnit;
+    }
+
+    // Arbitrarily return one of yer units with a target, or a structure.
+    public Unit FindStillAlly()
+    {
+        // Look through each of our units, in a random order.
+        List<Unit> shuffledUnits = Utility.Shuffle(GetAllUnits());
+        foreach (Unit unit in shuffledUnits)
+        {
+            // Structure?
+            if (unit.cardType == "Structure" && unit.role != "Base")
+                return unit;
+
+            // Do we have target?
+            if (unit.target != null)
+                return unit;
+        }
+
+        // Shouldn't get here?
+        return null;
     }
 }
