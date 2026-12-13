@@ -135,6 +135,9 @@ public class MenuManager : MonoBehaviour
         // Disable star map.
         starManager.gameObject.SetActive(false);
 
+        // Disable flight mode.
+        flightManager.gameObject.SetActive(false);
+
         // Disable explore mode.
         gm.gameObject.SetActive(false);
 
