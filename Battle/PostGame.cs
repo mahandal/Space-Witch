@@ -677,8 +677,8 @@ public class PostGame : MonoBehaviour
             Utility.IncrementText(newStardust, SaveData.I.stardust);
         }
 
-        // After 7 seconds, reveal mvp.
-        if (showTimer >= 7f && !mvpCanvasGroup.gameObject.activeSelf)
+        // After 7 seconds, reveal mvp, if ye won.
+        if (showTimer >= 7f && !mvpCanvasGroup.gameObject.activeSelf && victorious)
         {
             // Load portrait.
             Utility.LoadImage(mvpPortrait, "Cards/" + mvp.GetBaseName());
