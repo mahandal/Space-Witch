@@ -824,11 +824,45 @@ public partial class Leader : MonoBehaviour
         }
     }
 
+    // Claim what tiles we own in the given row.
+    public void ClaimTilesInRow(int row)
+    {
+        // Get the x coordinate of our furthest out structure.
+        int furthestStructureX = GetFurthestStructureX(row);
+
+        // Good.
+        if (good)
+        {
+            // Loop through each tile up to one past our furthest structure, starting from the left.
+            for (int i = 0; i < furthestStructureX + 1; i++)
+            {
+                // Get tile.
+                Tile tile = DM.I.GetTile(i, row);
+
+                // Claim.
+                tile.Claim(1);
+            }
+        }
+        // Evil.
+        else
+        {
+            // Loop through each tile up to one past our furthest structure, starting from the right.
+            for (int i = DM.I.gridWidth - 1; i >= furthestStructureX - 1; i--)
+            {
+                // Get tile.
+                Tile tile = DM.I.GetTile(i, row);
+
+                // Claim.
+                tile.Claim(-1);
+            }
+        }
+    }
+
     // Lose claim of tiles in the row of the given tile.
     // Called when a structure dies.
     public void LoseClaim(Tile lostTile)
     {
-        // Remember the x coordinate of our furthest out structure.
+        // Get the x coordinate of our furthest out structure.
         int furthestStructureX = GetFurthestStructureX(lostTile.y);
 
         // Good.

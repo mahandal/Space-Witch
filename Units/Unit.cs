@@ -1467,6 +1467,10 @@ public partial class Unit : MonoBehaviour
                 // Add to DM's list of good units.
                 DM.I.goodUnits[laneIndex].Add(this);
             }
+
+            // Structure?
+            if (cardType == "Structure")
+                GetLeader().ClaimTilesInRow(laneIndex);
         }
             
     }
