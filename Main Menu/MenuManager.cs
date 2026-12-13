@@ -39,6 +39,10 @@ public class MenuManager : MonoBehaviour
     // (Also the parent object of the star map.)
     public StarManager starManager;
 
+    // The flight manager.
+    // (Also the parent object of flight mode.)
+    public FM flightManager;
+
     // The Game Master.
     // (Also the parent object of explore mode.)
     public GM gm;
@@ -91,6 +95,9 @@ public class MenuManager : MonoBehaviour
 
         // Initialize star manager.
         starManager.Initialize();
+
+        // Initialize flight manager.
+        flightManager.Initialize();
 
         // Initialize DM.
         dm.Initialize();
