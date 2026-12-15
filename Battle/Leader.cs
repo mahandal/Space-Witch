@@ -121,6 +121,16 @@ public partial class Leader : MonoBehaviour
 
     // + Initialization
 
+    // Fill in this leader from a bio, found by name.
+    public void LoadBio(string leaderName)
+    {
+        // Get leader bio.
+        LeaderBio bio = MainMenu.I.leaderBios[leaderName];
+        
+        // Delegate to below.
+        LoadBio(bio);
+    }
+
     // Fill in this leader from a bio.
     public void LoadBio(LeaderBio bio)
     {

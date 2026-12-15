@@ -39,11 +39,15 @@ public class CameraManager : MonoBehaviour
     // Set the camera's position to the player's position, except keeping z.
     public void FollowPlayer()
     {
-        // Get new position.
-        Vector3 newPosition = new Vector3(GM.I.player.transform.position.x,
+        // While flying through space, lock the camera's y.
+        if (FlightManager.I.gameObject.activeSelf)
+            Camera.main.transform.position = new Vector3(GM.I.player.transform.position.x,
+                                          0,
+                                          defaultPosition.z);
+        // While exploring a planet, follow the player in both x and y.
+        else
+            Camera.main.transform.position = new Vector3(GM.I.player.transform.position.x,
                                           GM.I.player.transform.position.y,
                                           defaultPosition.z);
-        // Set camera's position.
-        Camera.main.transform.position = newPosition;
     }
 }

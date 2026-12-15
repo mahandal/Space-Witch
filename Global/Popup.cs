@@ -18,6 +18,9 @@ public class Popup : MonoBehaviour
     [Header("Destination")]
     // Where are we going?
     public Vector3 destination;
+
+    // Are we following a unit?
+    public Unit target;
     
 
     [Header("Machinery")]
@@ -46,6 +49,10 @@ public class Popup : MonoBehaviour
 
         // Track time alive.
         timeExtant += Time.fixedDeltaTime;
+
+        // Follow target?
+        if (target != null)
+            destination = target.transform.position;
 
         // Move.
         transform.position -= (transform.position - destination).normalized * speed * Time.fixedDeltaTime;

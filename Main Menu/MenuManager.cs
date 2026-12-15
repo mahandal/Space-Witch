@@ -39,10 +39,6 @@ public class MenuManager : MonoBehaviour
     // (Also the parent object of the star map.)
     public StarManager starManager;
 
-    // The flight manager.
-    // (Also the parent object of flight mode.)
-    public FM flightManager;
-
     // The Game Master.
     // (Also the parent object of explore mode.)
     public GM gm;
@@ -96,9 +92,6 @@ public class MenuManager : MonoBehaviour
         // Initialize star manager.
         starManager.Initialize();
 
-        // Initialize flight manager.
-        flightManager.Initialize();
-
         // Initialize DM.
         dm.Initialize();
 
@@ -134,9 +127,6 @@ public class MenuManager : MonoBehaviour
 
         // Disable star map.
         starManager.gameObject.SetActive(false);
-
-        // Disable flight mode.
-        flightManager.gameObject.SetActive(false);
 
         // Disable explore mode.
         gm.gameObject.SetActive(false);
@@ -218,7 +208,7 @@ public class MenuManager : MonoBehaviour
         DisableAllMenus();
 
         // Also disable all battle maps.
-        GM.I.DisableBattleMaps();
+        DM.I.DisableBattleMaps();
 
         // Set current menu to pre-battle intro.
         currentMenu = "Pre-Battle Intro";
@@ -246,7 +236,7 @@ public class MenuManager : MonoBehaviour
         Planet p = StarManager.I.GetCurrentPlanet();
 
         // Tell GM to set up the explore map for this planet.
-        gm.Explore(p);
+        gm.LandOnPlanet(p);
 
         // Load the appropriate battle map.
         p.exploreMap.SetActive(true);

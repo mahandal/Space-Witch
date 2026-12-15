@@ -29,6 +29,9 @@ public class Planet : MonoBehaviour
     // This planet's list of cards ye may choose from to add to your deck.
     // public List<string> availableCards;
 
+    // The flight map used to get here.
+    public FlightMap flightMap;
+
     // This planet's tilemap shown for its big battle.
     public GameObject battleMap;
 

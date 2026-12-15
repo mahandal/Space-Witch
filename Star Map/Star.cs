@@ -141,6 +141,9 @@ public class Star : MonoBehaviour
 
         // Highlight.
         highlight.SetActive(true);
+
+        // Hide tip.
+        if (tip != null) tip.SetActive(false);
     }
 
     // Deselect this star.
@@ -151,5 +154,11 @@ public class Star : MonoBehaviour
 
         // Clear highlight.
         highlight.SetActive(false);
+
+        // Hide fly buttons.
+        StarManager.I.flyButtons.SetActive(false);
+
+        // Reveal tip.
+        if (tip != null) tip.SetActive(true);
     }
 }

@@ -172,7 +172,7 @@ public class DJ : MonoBehaviour
         // If no sound found, use default.
         if (!library.TryGetValue(soundName, out AudioClip clip))
         {
-            Debug.Log("No death sound found for " + unit.myName);
+            // Debug.Log("No death sound found for " + unit.myName);
             soundName = "Death";
         }
 

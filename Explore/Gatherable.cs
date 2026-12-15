@@ -3,18 +3,20 @@ using UnityEngine;
 public class Gatherable : MonoBehaviour
 {
     [Header("Treasure")]
-    // How many credits this treasure is worth when gathered.
-    public int credits = 0;
+    // How much stardust this gives when gathered.
+    public int stardust = 0;
 
-    // How likely is this gatherable to spawn?
+    // How likely is this to spawn?
     // Set to 1f for gatherables that are always there!
     // Set to at least a bit below 1f for most things, to provide variety!
-    // TBD: Handle violet flowers specially, so there are always 13!
     public float spawnRate = 0.8f;
 
     // This gatherable's description, if it has one.
     [TextArea(10, 30)]
     public string description = "";
+
+    [Header("Movement")]
+    public Vector3 rotation = Vector3.zero;
 
     // + Initialization
     void Awake()
@@ -32,6 +34,15 @@ public class Gatherable : MonoBehaviour
         }
     }
 
+    // + Life
+    void FixedUpdate()
+    {
+        // Rotate.
+        transform.eulerAngles += rotation * Time.fixedDeltaTime;
+    }
+
+    // + Gathering
+
     // Called when another collider enters this collider.
     void OnTriggerEnter2D(Collider2D col)
     {
@@ -44,13 +55,13 @@ public class Gatherable : MonoBehaviour
         // Check if it was the player.
         if (explorer == GM.I.player)
         {
-            // Gain credits.
-            // MenuManager.I.saveData.credits += credits;
-            // GM.I.GainCredits(credits);
+            GlobalUI.I.CreatePopup("Stardust", transform.position, stardust);
+
+            // Gain stardust.
+            SaveData.I.stardust += stardust;
 
             // Pop this item.
             gameObject.SetActive(false);
-            // Destroy(gameObject);
         }
     }
 }

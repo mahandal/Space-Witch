@@ -83,7 +83,7 @@ public partial class Unit
         visionCircle.gameObject.SetActive(true);
 
         // Randomize animation speed(?)
-        animator.speed = Random.Range(0.5f, 1f);
+        // animator.speed = Random.Range(0.5f, 1f);
     }
 
     // Load the given unit into this unit.
@@ -140,7 +140,8 @@ public partial class Unit
         producedUnit = p.producedUnit;
 
         // Keywords
-        keywords = p.keywords;
+        // keywords = p.keywords;
+        keywords = new List<string>(p.keywords);
 
         // Set animator.
         animator.runtimeAnimatorController = p.animator.runtimeAnimatorController;
@@ -222,40 +223,27 @@ public partial class Unit
     // Fixed update.
     void ExploreUpdate()
     {
-        // Dying?
+        // Let the dead rest.
         if (state == -1) return;
 
-        // Hurt?
-        if (hurtTimer > 0)
-        {
-            // Decrement.
-            hurtTimer -= Time.fixedDeltaTime;
+        // Dying of old age?
+        if (timeAlive > 60f && !keywords.Contains("Decaying") && this != GM.I.player)
+            keywords.Add("Decaying");
 
-            // Use hurt timer to fade redness.
-            // Note: Hurt timer is set to 1 second right now. This may need to adjust if that changes!
-            spriteRenderer.color = new Color(1f, 1f - hurtTimer, 1f - hurtTimer, 1f);
-
-            // Done?
-            if (hurtTimer <= 0)
-            {
-                // Reset color.
-                spriteRenderer.color = Color.white;
-
-                // Cleanly set hurt timer to 0.
-                hurtTimer = 0f;
-            }
-        } else {
-            // + Set target.
-            // Look for nearest enemy.
-            target = NearestEnemy();
-        }
+        // + Set target.
+        // Look for nearest enemy.
+        target = NearestEnemy();
 
         // +++ AI
         if (this != GM.I.player)
             Explore();
 
 
-        // +++ Attacking(?)
+        // Stop attacking if yer target is gone.
+        if (target == null && state == 2)
+            state = 0;
+
+        // Return here if attacking to avoid moving.
         if (state == 2) return;
 
 
@@ -343,7 +331,7 @@ public partial class Unit
             state = 1;
 
             // Normalize direction of movement.
-            direction.Normalize();
+            // direction.Normalize();
 
             // Remember which direction we're moving.
             lastMoveDirection = direction;
@@ -355,6 +343,11 @@ public partial class Unit
             // rb.MovePosition(rb.position + direction * currentSpeed * Time.fixedDeltaTime);
             movement += direction * currentSpeed;
         }
+
+        // In flight mode, player passively moves forward a bit, until reaching their goal.
+        if (this == GM.I.player && FlightManager.I.gameObject.activeSelf
+        && transform.position.x < FlightManager.I.GetFlightMap().goal.transform.position.x)
+            movement += new Vector2(1f, 0f);
 
         // Move!
         rb.MovePosition(rb.position + movement * Time.fixedDeltaTime);
@@ -507,16 +500,19 @@ public partial class Unit
             // Check if the collider is attached to a unit.
             Unit e = col.GetComponent<Unit>();
 
-            // Ignore non-units.
+            // Null check.
             if (e == null) continue;
+
+            // Ignore spells and items.
+            if (e.cardType == "Spell" || e.cardType == "Item") continue;
 
             // Ignore allies.
             if (e.good == good) continue;
 
             // Ignore dying enemies.
-            if (e.state == -1) continue;
+            if (e.state < 0) continue;
 
-            // Ignore deploying enemies.
+            // Ignore deploying units.
             if (e.deployTimer > 0f) continue;
 
             // Get distance.

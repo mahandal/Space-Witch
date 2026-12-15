@@ -13,7 +13,7 @@ public class GM : MonoBehaviour
     public Unit player;
 
     // The main unit for the player that persists between explore maps.
-    public Unit mainPlayer;
+    // public Unit mainPlayer;
 
     // The units that are exploring in the player's squad.
     public List<string> exploring;
@@ -27,6 +27,10 @@ public class GM : MonoBehaviour
 
     // The nearest other explorer, if there is one within the player's vision range.
     public Unit exploree;
+
+    [Header("Flight")]
+    // Flight manager. Also parent of the flight map.
+    public FlightManager flightManager;
 
     [Header("Planet")]
     // Which planet we are currently exploring.
@@ -50,8 +54,13 @@ public class GM : MonoBehaviour
         else
             Destroy(gameObject);
 
-        // Initialize UI.
+        // Disable what should not be.
+        flightManager.gameObject.SetActive(false);
+        DisableExploreMaps();
+
+        // Initialize.
         exploreUI.Initialize();
+        flightManager.Initialize();
     }
 
     // Disable all explore maps.
@@ -68,22 +77,8 @@ public class GM : MonoBehaviour
         }
     }
 
-    // Disable all battle maps.
-    public void DisableBattleMaps()
-    {
-        // Get all planets.
-        List<Planet> allPlanets = StarManager.I.GetAllPlanets();
-
-        // Disable each planet's battle map.
-        foreach (Planet p in allPlanets)
-        {
-            if (p.battleMap != null)
-                p.battleMap.SetActive(false);
-        }
-    }
-
     // Set up the given planet for the player to explore!
-    public void Explore(Planet p)
+    public void LandOnPlanet(Planet p)
     {
         // Set current planet.
         currentPlanet = p;
@@ -97,7 +92,7 @@ public class GM : MonoBehaviour
         resting.RemoveAt(0);
 
         // Reset player to main player unit.
-        player = mainPlayer;
+        // player = mainPlayer;
 
         // Load squad leader aka player character.
         player.LoadUnit(exploring[0]);
@@ -125,7 +120,7 @@ public class GM : MonoBehaviour
         unit.showFullDeployment = true;
 
         // Move into position.
-        unit.transform.position = currentPlanet.exploreStart.position;
+        // unit.transform.position = currentPlanet.exploreStart.position;
 
         // Reset rotation.
         unit.transform.eulerAngles = Vector3.zero;
@@ -272,25 +267,37 @@ public class GM : MonoBehaviour
         return true;
     }
 
-    // + Credits
-    // public void GainCredits(int creditsGained)
-    // {
-    //     // Gain credits.
-    //     MenuManager.I.saveData.credits += creditsGained;
-
-    //     // Flash credits symbol.
-    //     ExploreUI.I.FlashCredits();
-    // }
-
     // + Spawning
     // Spawn a new unit.
-    public Unit SpawnUnit(string unitName, Vector3 position)
+    public Unit SpawnUnit(string unitName, Vector3 position, int level = -1, float deployTime = -1f)
     {
         // Get the progenitor for the unit.
         Unit progenitor = Progenitors.I.GetProgenitor(unitName);
 
-        // Instantiate a new copy of the unit.
-        Unit newUnit = Object.Instantiate(progenitor);
+        // Instantiate a new copy of the unit, as a child of GM.
+        Unit newUnit = Object.Instantiate(progenitor, transform);
+
+        // Set name.
+        newUnit.myName = unitName;
+
+        // Level via name.
+        newUnit.LevelTo(newUnit.GetLevel());
+
+        // Level via parameter.
+        if (newUnit.level < level)
+        {
+            // Level up.
+            newUnit.LevelTo(level);
+
+            // Update name.
+            newUnit.myName = "Level " + level + " " +  newUnit.GetBaseName();
+        }
+
+        // Set deploy time.
+        if (deployTime > 0)
+            newUnit.deployTimer = deployTime;
+        else
+            newUnit.deployTimer = newUnit.deployTime;
 
         // Move unit into position.
         newUnit.transform.position = position;
@@ -300,6 +307,9 @@ public class GM : MonoBehaviour
 
         // Activate.
         newUnit.gameObject.SetActive(true);
+
+        // SFX.
+        DJ.I.PlaySound("Deploying", transform.position);
 
         // Return.
         return newUnit;

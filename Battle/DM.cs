@@ -93,6 +93,9 @@ public class DM : MonoBehaviour
         else
             Destroy(this);
 
+        // Disable what should not be.
+        DisableBattleMaps();
+
         // Initialize progenitors.
         progenitors.Initialize();
 
@@ -107,6 +110,20 @@ public class DM : MonoBehaviour
 
         // Initialize input.
         input.Initialize();
+    }
+
+    // Disable all battle maps.
+    public void DisableBattleMaps()
+    {
+        // Get all planets.
+        List<Planet> allPlanets = StarManager.I.GetAllPlanets();
+
+        // Disable each planet's battle map.
+        foreach (Planet p in allPlanets)
+        {
+            if (p.battleMap != null)
+                p.battleMap.SetActive(false);
+        }
     }
 
     // Start a battle!
@@ -584,25 +601,13 @@ public class DM : MonoBehaviour
         if (gameMode == "Campaign")
         {
             if (victory)
-                StarManager.I.planetIndex++;
+                StarManager.I.SetCourseForNextPlanet();
             else
                 SaveData.I.ResetCampaignSave();
         }
 
         // Save.
         SaveData.I.SaveGame();
-
-        // // If we won, increment our planet index and save.
-        // if (victory)
-        // {
-        //     StarManager.I.planetIndex++;
-        //     Utility.SaveGame();
-        // }
-        // // If we lost, reset our progress.
-        // else
-        // {
-        //     Utility.ResetSave();
-        // }
     }
 
     // Reset the battle map by clearing old units and cards in the air.

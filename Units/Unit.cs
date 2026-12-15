@@ -387,7 +387,7 @@ public partial class Unit : MonoBehaviour
     void FixedUpdate()
     {
         // Wait for battle.
-        if (MenuManager.I.currentMenu != "Battle") return;
+        if (MenuManager.I.currentMenu == "Pre-Battle Intro") return;
 
         // Deploying.
         if (state == 0 && deployTimer > 0f)
@@ -760,6 +760,9 @@ public partial class Unit : MonoBehaviour
     // Targets the enemy unit, if a valid one is found.
     public void LookForEnemy()
     {
+        // Civilians don't attack!
+        if (keywords.Contains("Civilian")) return;
+        
         // Reset target if target is dying.
         if (target != null && target.state < 1)
             target = null;
@@ -879,8 +882,20 @@ public partial class Unit : MonoBehaviour
     // Pick up an item.
     public void PickUp(Unit item)
     {
-        // + Treasure?
-        if (item.role == "Treasure")
+        // Flight
+        if (FlightManager.I.gameObject.activeSelf)
+        {
+            // Gain stardust.
+            SaveData.I.stardust += item.manaCost;
+
+            // Feedback.
+            GlobalUI.I.CreatePopup("Stardust", item.transform.position);
+
+            // Equip.
+            equipped.Add(item.myName);
+        }
+        // Treasure
+        else if (item.role == "Treasure")
         {
             // Gain mana.
             GetLeader().GatherMana(item.manaCost, item);
@@ -969,15 +984,15 @@ public partial class Unit : MonoBehaviour
     public void Attack()
     {
         // In explore mode, stop attacking after each attack.
-        if (GM.I.gameObject.activeSelf)
-        {
-            // Unless we're dying!
-            if (state == -1) return;
+        // if (GM.I.gameObject.activeSelf)
+        // {
+        //     // Unless we're dying!
+        //     if (state == -1) return;
 
-            // Set state to idle.
-            state = 0;
-            animator.SetInteger("State", state);
-        }
+        //     // Set state to idle.
+        //     state = 0;
+        //     animator.SetInteger("State", state);
+        // }
 
         // Fail if we have no target.
         if (target == null) return;
@@ -1080,14 +1095,11 @@ public partial class Unit : MonoBehaviour
         // Flash red when hurt.
         if (damageFlash)
         {
+            // Set color.
             spriteRenderer.color = Color.red;
 
-            // Explore mode flashes for 6 seconds.
-            // Battle mode flashes for 0.1 second.
-            if (GM.I.gameObject.activeSelf)
-                hurtTimer = 6f;
-            else
-                hurtTimer = 0.1f;
+            // Set timer.
+            hurtTimer = 0.1f;
         }
             
         // Armor
@@ -1182,11 +1194,11 @@ public partial class Unit : MonoBehaviour
         // Explore mode:
         if (GM.I.gameObject.activeSelf)
         {
-            // Squad leader death.
+            // Player death.
             if (this == GM.I.player)
             {
-                // Lose one credit.
-                // MenuManager.I.saveData.credits--;
+                // Lose half yer stardust.
+                SaveData.I.stardust /= 2;
                     
                 // Re-deploy.
                 GM.I.Deploy(this);
@@ -1279,7 +1291,14 @@ public partial class Unit : MonoBehaviour
         state = 1;
 
         // Set health cleanly to max health.
-        currentHealth = maxHealth;
+        // currentHealth = maxHealth;
+
+        // Set current health cleanly.
+        Unit p = Progenitors.I.GetProgenitor(myName);
+        if (p != null)
+            currentHealth = p.currentHealth * Utility.LevelScalar(level);
+        else
+            currentHealth = maxHealth;
 
         // Set color.
         spriteRenderer.color = Color.white;
@@ -1287,6 +1306,9 @@ public partial class Unit : MonoBehaviour
         // Enable vision for good.
         if (good)
             visionCircle.gameObject.SetActive(true);
+
+        // Stop here in explore mode.
+        if (!DM.I.gameObject.activeSelf) return;
 
         // Structures claim tiles.
         if (cardType == "Structure")

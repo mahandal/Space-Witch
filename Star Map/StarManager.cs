@@ -27,8 +27,8 @@ public class StarManager : MonoBehaviour
     // The name of the star you are currently on.
     public string currentStarName;
 
-    [Header("Fly Button")]
-    public GameObject flyButton;
+    [Header("Fly Buttons")]
+    public GameObject flyButtons;
 
     [Header("Tooltip")]
     // The parent of the tooltip.
@@ -53,6 +53,12 @@ public class StarManager : MonoBehaviour
     // The parent object for the planet screen.
     public GameObject planetScreen;
 
+    // The parent object for the planet preview subscreen.
+    public GameObject planetPreview;
+
+    // The parent object for the planet arrival subscreen.
+    public GameObject planetArrival;
+
     // The text object for the planet's name.
     public TMP_Text planetName;
 
@@ -62,11 +68,11 @@ public class StarManager : MonoBehaviour
     // The background image for the planet.
     public Image planetBackground;
 
-    [Header("Recruitment (for fighting!)")]
+    [Header("Other Screens")]
     // Recruitment screen.
     public Recruitment recruitment;
 
-    [Header("Victory")]
+    // Victory screen (for the whole campaign).
     public CanvasGroup victory;
 
     // Singleton.
@@ -112,8 +118,11 @@ public class StarManager : MonoBehaviour
             // Get the next planet.
             Planet p = currentStar.planets[planetIndex];
 
+            // View planet preview.
+            PreviewPlanet(p);
+
             // Load the next planet.
-            LoadPlanet(p);
+            // LoadPlanet(p);
         } else {
             // We completed the current star!
             // Let's save our progress.
@@ -148,7 +157,7 @@ public class StarManager : MonoBehaviour
     // 3 - Defaults to startingStar if no save is found.
     public Star FindCurrentStar()
     {
-        // Check if we already have a star name set (in Fly).
+        // Check if we already have a star name set.
         if (currentStarName == "")
         {
             // Set name from save data, if it exists.
@@ -227,11 +236,11 @@ public class StarManager : MonoBehaviour
         // Set the tooltip's alpha to 1 so it is visible.
         tooltip.alpha = 1f;
 
-        // If selecting the current star, hide fly button. Otherwise, reveal it.
+        // If selecting the current star, hide fly buttons. Otherwise, reveal them.
         if (star == currentStar)
-            flyButton.SetActive(false);
+            flyButtons.SetActive(false);
         else
-            flyButton.SetActive(true);
+            flyButtons.SetActive(true);
     }
 
     // Deselect any star.
@@ -245,33 +254,41 @@ public class StarManager : MonoBehaviour
         tooltip.alpha = 0f;
 
         // Hide fly button.
-        flyButton.SetActive(false);
+        flyButtons.SetActive(false);
     }
 
-    // Fly to your selected star!
-    public void Fly()
+    // Enter Flight mode, flying to yer next destination!
+    public void B_Fly()
     {
-        // Set the current star to your selected star.
-        currentStar = selectedStar;
-        currentStarName = selectedStar.myName;
+        // SFX
+        DJ.I.PlaySound("Snap 2");
 
-        // Set your current planet index.
-        planetIndex = 0;
+        // Set course for our next planet.
+        // SetCourseForNextPlanet();
 
-        // Get the star's first planet.
-        Planet firstPlanet = currentStar.planets[planetIndex];
+        // Open flight map.
+        FlightManager.I.BeginFlight();
 
-        // Load planet.
-        LoadPlanet(firstPlanet);
-
-        // Get evil leader.
-        string evilLeaderName = firstPlanet.villain;
-        LeaderBio evilBio = MainMenu.I.leaderBios[evilLeaderName];
-
-        // Load evil leader.
-        DM.I.evilLeader.LoadBio(evilBio);
+        // Close star map.
+        gameObject.SetActive(false);
     }
 
+    // Warp jump ahead to yer next destination.
+    // AKA skip Flight mode.
+    public void B_WarpJump()
+    {
+        // SFX
+        DJ.I.PlaySound("Snap 2");
+
+        // Go to selected star.
+        // GoToSelectedStar();
+
+        // Set course for next planet.
+        // SetCourseForNextPlanet();
+
+        // Arrive!
+        ArriveAtNextPlanet();
+    }
 
     // + Planets
 
@@ -295,6 +312,7 @@ public class StarManager : MonoBehaviour
                 {
                     // Set star.
                     currentStar = s;
+                    currentStarName = s.myName;
 
                     // Set planet index.
                     planetIndex = j;
@@ -320,6 +338,7 @@ public class StarManager : MonoBehaviour
 
         // Choose star.
         currentStar = stars[starIndex];
+        currentStarName = currentStar.myName;
 
         // Roll random planet.
         int endOfPlanetRange = difficulty;
@@ -393,6 +412,7 @@ public class StarManager : MonoBehaviour
     }
 
     // Load the given planet into the planet screen.
+    // Used both when previewing and arriving at a planet.
     public void LoadPlanet(Planet p)
     {
         // DJ, hit it!
@@ -402,13 +422,39 @@ public class StarManager : MonoBehaviour
         planetName.text = p.myName;
 
         // Set description.
-        planetDescription.text = p.description;
+        // planetDescription.text = p.description;
 
         // Load background image.
         Utility.LoadImage(planetBackground, "Planets/" + p.myName);
 
         // Go to the planet screen.
         planetScreen.SetActive(true);
+    }
+
+    // Preview the given planet.
+    public void PreviewPlanet(Planet p)
+    {
+        // Reveal preview stuff.
+        planetPreview.SetActive(true);
+
+        // Hide arrival stuff.
+        planetArrival.SetActive(false);
+
+        // Load planet.
+        LoadPlanet(p);
+    }
+
+    // Arrive at the given planet.
+    public void ArriveAtPlanet(Planet p)
+    {
+        // Hide preview stuff.
+        planetPreview.SetActive(false);
+
+        // Reveal arrival stuff.
+        planetArrival.SetActive(true);
+
+        // Load planet.
+        LoadPlanet(p);
     }
 
     // Calculate the starting health for each leader, using the current star and planet.
@@ -434,6 +480,35 @@ public class StarManager : MonoBehaviour
         return p.timeLimit;
     }
 
+    // + Travel
+    // Move on from our current planet and prepare for a new one!
+    public void SetCourseForNextPlanet()
+    {
+        // Increment planet index.
+        planetIndex++;
+
+        // Onto a new star?
+        if (planetIndex >= currentStar.planets.Count)
+        {
+            // Go to next star.
+            currentStar = selectedStar;
+            currentStarName = currentStar.myName;
+
+            // Reset planet index.
+            planetIndex = 0;
+        }
+    }
+
+    // Arrive at yer next planet.
+    public void ArriveAtNextPlanet()
+    {
+        // Load planet.
+        ArriveAtPlanet(GetCurrentPlanet());
+
+        // Enable Star Manager, for when returning from Flight mode.
+        StarManager.I.gameObject.SetActive(true);
+    }
+
     // + End game
 
     // Final Victory!
@@ -455,6 +530,16 @@ public class StarManager : MonoBehaviour
     }
 
     // + Buttons
+    // Travel to the currently selected star.
+    public void B_Travel()
+    {
+        // Set course for next planet.
+        SetCourseForNextPlanet();
+
+        // Preview planet.
+        PreviewPlanet(GetCurrentPlanet());
+    }
+
     // Explore the current planet.
     public void B_Explore()
     {

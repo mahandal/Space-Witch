@@ -19,6 +19,9 @@ public class Region : MonoBehaviour
     // Set to at least a bit below 1f for most things, to provide variety!
     public float spawnRate = 0.8f;
 
+    // How much does this rotate passively?
+    public Vector3 rotation;
+
     // This region's description, if it has one.
     [TextArea(10, 30)]
     public string description = "";
@@ -66,6 +69,15 @@ public class Region : MonoBehaviour
         // Set id.
         id = regionCount;
     }
+
+    // + Life
+    void FixedUpdate()
+    {
+        if (rotation.magnitude > 0)
+            transform.eulerAngles += rotation;
+    }
+
+    // + Triggers
 
     // Detect when a unit enters this region.
     // Called when another collider enters this collider.
@@ -115,7 +127,13 @@ public class Region : MonoBehaviour
         if (myType == "Lava")
             unit.speedModifiers[GetUID()] = 0.3f;
 
-        // + Begin battle
+        // + Explore
+
+        // Planet
+        if (unit == GM.I.player && myType == "Planet")
+            FlightManager.I.EndFlight();
+
+        // Battle
         if (unit == GM.I.player && myType == "Battle")
             DM.I.BeginBattle();
     }

@@ -69,7 +69,7 @@ public class Inspection : MonoBehaviour
     public void InspectCard(string _cardName)
     {
     	// Load dummy unit.
-        inspectedUnit.LoadUnit(_cardName);
+        inspectedUnit.LoadUnit(_cardName, true);
 
         // Delegate to below.
         InspectUnit(inspectedUnit);
@@ -91,6 +91,8 @@ public class Inspection : MonoBehaviour
     	manaCost.text = unit.manaCost.ToString("0");
         deployTime.text = unit.deployTime.ToString("0");
         health.text = unit.maxHealth.ToString("0");
+        if (unit.currentHealth != unit.maxHealth)
+        	health.text = unit.currentHealth + " / " + unit.maxHealth;
         armor.text = unit.armor.ToString("0");
         vision.text = unit.vision.ToString("0.0");
         speed.text = unit.speed.ToString("0.0");

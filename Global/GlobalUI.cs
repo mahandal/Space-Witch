@@ -4,11 +4,15 @@ using UnityEngine;
 public class GlobalUI : MonoBehaviour
 {
     [Header("Progenitors")]
+    // Feedback for gaining stardust.
+    public Popup stardustPopup;
+
     // Feedback for gathering mana.
     public Popup manaPopup;
 
     // Feedback for gaining power.
     public Popup powerPopup;
+
 
     // Singleton
     public static GlobalUI I;
@@ -33,8 +37,12 @@ public class GlobalUI : MonoBehaviour
         // Initialize new popup.
         Popup newPopup;
 
+        // Stardust
+        if (myType == "Stardust")
+            newPopup = Object.Instantiate(stardustPopup, MenuManager.I.transform);
+
         // Mana
-        if (myType == "Mana")
+        else if (myType == "Mana")
             newPopup = Object.Instantiate(manaPopup, MenuManager.I.transform);
 
         // Power
@@ -45,6 +53,9 @@ public class GlobalUI : MonoBehaviour
         else
             return null;
 
+        // In explore, move toward player.
+        if (GM.I.gameObject.activeSelf)
+            newPopup.target = GM.I.player;
 
         // Move into position.
         newPopup.transform.position = position;
