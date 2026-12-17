@@ -45,33 +45,37 @@ public class InputExplore : MonoBehaviour
         GM.I.player.isPressingLeft = Keyboard.current.aKey.isPressed;
         GM.I.player.isPressingRight = Keyboard.current.dKey.isPressed;
 
-        // // Shift = Sprint
-        // if (Keyboard.current.leftShiftKey.isPressed)
-        //     GM.I.player.Sprint();
-        // else
-        //     GM.I.player.EndSprint();
+        // Shift = Sprint
+        if (Keyboard.current.leftShiftKey.isPressed)
+            GM.I.player.Sprint();
+        else
+            GM.I.player.EndSprint();
 
-        // // Ctrl = Stealth
-        // if (Keyboard.current.ctrlKey.isPressed)
-        //     GM.I.player.Stealth();
-        // else
-        //     GM.I.player.Unstealth();
+        // Ctrl = Stealth
+        if (Keyboard.current.ctrlKey.isPressed)
+            GM.I.player.Stealth();
+        else
+            GM.I.player.Unstealth();
 
         // // Spacebar = Dodge
         // if (Keyboard.current.spaceKey.wasPressedThisFrame)
         //     GM.I.player.TryDodge();
 
-        // // E = Interact
-        // if (Keyboard.current.eKey.wasPressedThisFrame)
-        //     GM.I.Interact();
+        // Spacebar = Cast spell
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+            GM.I.player.TryCastSpell(mouseWorld);
 
-        // // Left Click = Attack
-        // if (Mouse.current.leftButton.wasPressedThisFrame)
-        //     GM.I.player.BeginAttack();
+        // E = Interact
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+            GM.I.Interact();
 
-        // // Right Click = Move
-        // if (Mouse.current.rightButton.isPressed)
-        //     GM.I.player.TryMoveToward(mouseWorld);
+        // Left Click = Attack
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+            GM.I.player.BeginAttack();
+
+        // Right Click = Move
+        if (Mouse.current.rightButton.isPressed)
+            GM.I.player.TryMoveToward(mouseWorld);
 
 
         // // + Dragon Shrine

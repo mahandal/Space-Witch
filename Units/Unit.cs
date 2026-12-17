@@ -96,6 +96,13 @@ public partial class Unit : MonoBehaviour
     // Keywords
     public List<string> keywords = new List<string>();
 
+    [Header("Spells")]
+    // List of known spells.
+    public List<string> spellbook = new List<string>();
+
+    // Timer tracking how long until we can cast another spell.
+    public float spellCooldown = 0f;
+
     [Header("Production")]
     // For units that produce other units periodically.
 
@@ -268,7 +275,33 @@ public partial class Unit : MonoBehaviour
     {
         // + Explore
         if (GM.I.gameObject.activeSelf)
-            InitializeExplorer();
+        {
+            // Deploy timer is set to 0.1f for units in explore mode.
+            if (this == GM.I.player || deployTimer <= 0.1f)
+            {
+                // All real units come through here.
+                InitializeExplorer();
+            }
+            else
+            {
+                // Starting units re-deploy from here.
+
+                // Add difficulty to level.
+                if (good && MainMenu.I.difficulty < 0)
+                    level -= MainMenu.I.difficulty;
+                if (!good && MainMenu.I.difficulty > 0)
+                    level += MainMenu.I.difficulty;
+
+                // Deploy.
+                Unit u = GM.I.SpawnUnit(myName, transform.position, level, 0.1f);
+
+                // Copy over alignment.
+                u.good = good;
+
+                // Deactivate this unit.
+                gameObject.SetActive(false);
+            }
+        }
 
         // + Battle
         if (DM.I.gameObject.activeSelf)
@@ -983,16 +1016,16 @@ public partial class Unit : MonoBehaviour
     // Attack our target!
     public void Attack()
     {
-        // In explore mode, stop attacking after each attack.
-        // if (GM.I.gameObject.activeSelf)
-        // {
-        //     // Unless we're dying!
-        //     if (state == -1) return;
+        // In explore mode, player stops attacking after each attack.
+        if (GM.I.gameObject.activeSelf && this == GM.I.player)
+        {
+            // Unless we're dying!
+            if (state == -1) return;
 
-        //     // Set state to idle.
-        //     state = 0;
-        //     animator.SetInteger("State", state);
-        // }
+            // Set state to idle.
+            state = 0;
+            animator.SetInteger("State", state);
+        }
 
         // Fail if we have no target.
         if (target == null) return;
@@ -1287,18 +1320,33 @@ public partial class Unit : MonoBehaviour
     // Finish deploying.
     private void FinishDeploying()
     {
+        // Sound effect!
+        DJ.I.PlayDeployedSound(this);
+
         // Set state.
         state = 1;
 
         // Set health cleanly to max health.
-        // currentHealth = maxHealth;
+        currentHealth = maxHealth;
 
-        // Set current health cleanly.
-        Unit p = Progenitors.I.GetProgenitor(myName);
-        if (p != null)
-            currentHealth = p.currentHealth * Utility.LevelScalar(level);
-        else
-            currentHealth = maxHealth;
+        // Items can go above max health.
+        if (cardType == "Item")
+        {
+            // Set health from progenitor.
+            Unit p = Progenitors.I.GetProgenitor(myName);
+            if (p != null)
+                currentHealth = p.currentHealth;
+
+            // Get leader modifier.
+            float leaderModifier = 1f;
+            if (GetLeader().homeStar.myName == "Bedegraine" || GetLeader().homeStar.myName == "Logres")
+                leaderModifier = 1.3f;
+            if (GetLeader().homeStar.myName == "Gorr")
+                leaderModifier = 0.7f;
+
+            // Multiply current health.
+            currentHealth *= Utility.LevelScalar(level) * leaderModifier;
+        }
 
         // Set color.
         spriteRenderer.color = Color.white;
@@ -1310,33 +1358,28 @@ public partial class Unit : MonoBehaviour
         // Stop here in explore mode.
         if (!DM.I.gameObject.activeSelf) return;
 
-        // Structures claim tiles.
+        // Structures.
         if (cardType == "Structure")
+        {
+            // Claim tiles.
             GetLeader().ClaimTiles(currentTile, 2);
 
-        // Structure on structure?
-        if (cardType == "Structure" && currentTile.structure != null && currentTile.structure != this)
-        {
-            // Heal current structure.
-            currentTile.structure.GainHealth(currentHealth);
-
-            // Level up?
-            if (currentTile.structure.GetBaseName() == GetBaseName())
+            // Structure on structure?
+            if (currentTile.structure != null && currentTile.structure != this)
             {
-                currentTile.structure.LevelUp();
+                // Heal current structure.
+                currentTile.structure.GainHealth(currentHealth);
 
-                // Roll.
-                int d100 = Random.Range(1, 101);
+                // Level up?
+                if (currentTile.structure.GetBaseName() == GetBaseName())
+                    currentTile.structure.LevelUp(level);
 
-                if (d100 < level)
-                    currentTile.structure.LevelUp();
+                // Crumble.
+                BeginDying();
+            } else {
+                // Assign structure?
+                currentTile.structure = this;
             }
-
-            // Crumble.
-            BeginDying();
-        } else {
-            // Sound effect!
-            DJ.I.PlayDeployedSound(this);
         }
     }
 
@@ -1354,6 +1397,15 @@ public partial class Unit : MonoBehaviour
     }
 
     // + Levels
+    // Level up a given number of times.
+    public void LevelUp(int numberOfLevels)
+    {
+        for (int i = 0; i < numberOfLevels; i++)
+        {
+            LevelUp();
+        }
+    }
+
     // Gain a level!
     // UNITS:
     // - Bulwarks gain health.

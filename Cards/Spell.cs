@@ -17,45 +17,77 @@ public class Spell : MonoBehaviour
         // + Find targets.
         List<Unit> targets = new List<Unit>();
 
-        // Hexes and curses target enemies
+        // Hexes and curses target enemies.
         if (spell.role == "Hex" || spell.role == "Curse")
         {
-            // Get a list of all enemies.
-            List<Unit> enemies = DM.I.GetAllEnemies(spell);
+            // Find every collider within range.
+            Collider2D[] hits = Physics2D.OverlapCircleAll(spell.transform.position, spell.range, Constance.I.unitLayer);
 
-            // Iterate through each enemy.
-            foreach (Unit enemy in enemies)
+            // Iterate through each hit.
+            foreach (Collider2D hit in hits)
             {
-                // Check if they are close enough.
-                float distance = Vector3.Distance(spell.transform.position, enemy.transform.position);
+                // Get unit.
+                Unit unit = hit.GetComponent<Unit>();
 
-                // If they are within the spell's range, add them to our list of targets.
-                if (distance <= spell.range)
-                    targets.Add(enemy);
+                // Skip anything that isn't a unit.
+                if (unit == null) continue;
+
+                // If they're an enemy, add them to the list!
+                if (unit.good != spell.good)
+                    targets.Add(unit);
             }
+            // // Get a list of all enemies.
+            // List<Unit> enemies = DM.I.GetAllEnemies(spell);
+
+            // // Iterate through each enemy.
+            // foreach (Unit enemy in enemies)
+            // {
+            //     // Check if they are close enough.
+            //     float distance = Vector3.Distance(spell.transform.position, enemy.transform.position);
+
+            //     // If they are within the spell's range, add them to our list of targets.
+            //     if (distance <= spell.range)
+            //         targets.Add(enemy);
+            // }
         }
 
         // Blessings
         if (spell.role == "Blessing")
         {
-            // Get a list of all our friends in range.
-            List<Unit> friends = DM.I.GetAllFriends(spell);
+            // Find every collider within range.
+            Collider2D[] hits = Physics2D.OverlapCircleAll(spell.transform.position, spell.range, Constance.I.unitLayer);
 
-            // Iterate through each friend.
-            foreach (Unit friend in friends)
+            // Iterate through each hit.
+            foreach (Collider2D hit in hits)
             {
-                // Check if they are close enough.
-                float distance = Vector3.Distance(spell.transform.position, friend.transform.position);
+                // Get unit.
+                Unit unit = hit.GetComponent<Unit>();
 
-                if (distance <= spell.range)
-                {
-                    // Add to list of targets.
-                    targets.Add(friend);
+                // Skip anything that isn't a unit.
+                if (unit == null) continue;
 
-                    // Target picks up blessing like an item.
-                    friend.PickUp(spell);
-                }
+                // If they're a friend, add them to the list!.
+                if (unit.good == spell.good)
+                    targets.Add(unit);
             }
+            // // Get a list of all our friends in range.
+            // List<Unit> friends = DM.I.GetAllFriends(spell);
+
+            // // Iterate through each friend.
+            // foreach (Unit friend in friends)
+            // {
+            //     // Check if they are close enough.
+            //     float distance = Vector3.Distance(spell.transform.position, friend.transform.position);
+
+            //     if (distance <= spell.range)
+            //     {
+            //         // Add to list of targets.
+            //         targets.Add(friend);
+
+            //         // Target picks up blessing like an item.
+            //         friend.PickUp(spell);
+            //     }
+            // }
         }
 
         // +++ Cast spell

@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // The game master!
 // Runs Explore mode.
@@ -285,13 +284,7 @@ public class GM : MonoBehaviour
 
         // Level via parameter.
         if (newUnit.level < level)
-        {
-            // Level up.
             newUnit.LevelTo(level);
-
-            // Update name.
-            newUnit.myName = "Level " + level + " " +  newUnit.GetBaseName();
-        }
 
         // Set deploy time.
         if (deployTime > 0)

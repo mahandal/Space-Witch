@@ -620,13 +620,7 @@ public partial class Leader : MonoBehaviour
 
         // Level via parameter.
         if (newUnit.level < level)
-        {
-            // Level up.
             newUnit.LevelTo(level);
-
-            // Update name.
-            newUnit.myName = "Level " + level + " " +  newUnit.GetBaseName();
-        }
 
         // Add slight variance to range so units don't stack up so much.
         newUnit.range = newUnit.range * Random.Range(0.9f, 1.1f);
@@ -641,15 +635,15 @@ public partial class Leader : MonoBehaviour
         OnPlayed(newUnit);
 
         // + Structures
-        if (card.cardType == "Structure")
-        {
-            // Check if tile is available.
-            if (tile.structure == null)
-            {
-                // Tile is available!
-                tile.structure = newUnit;
-            }
-        }
+        // if (card.cardType == "Structure")
+        // {
+        //     // Check if tile is available.
+        //     if (tile.structure == null)
+        //     {
+        //         // Tile is available!
+        //         tile.structure = newUnit;
+        //     }
+        // }
 
         // + Items
         // If card is an item, remember it in our list of items.
@@ -1024,6 +1018,9 @@ public partial class Leader : MonoBehaviour
     // Gain power charges.
     public void GainPower(float power = 1f, Unit locationUnit = null)
     {
+        // Scale from mana to seconds.
+        power *= 5f;
+
         // Feedback for player.
         if (good && locationUnit != null)
             GlobalUI.I.CreatePopup("Power", locationUnit.transform.position, power);

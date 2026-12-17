@@ -43,22 +43,22 @@ public class FlightSpawner : MonoBehaviour
     // + Timers
     void FixedUpdate()
     {
-        // Increment timers.
-        itemTimer += Time.fixedDeltaTime;
-        enemySpawnTimer += Time.fixedDeltaTime;
-        allySpawnTimer += Time.fixedDeltaTime;
+        // // Increment timers.
+        // itemTimer += Time.fixedDeltaTime;
+        // enemySpawnTimer += Time.fixedDeltaTime;
+        // allySpawnTimer += Time.fixedDeltaTime;
 
-        // Item
-        if (itemTimer >= itemTime)
-            SpawnItem();
+        // // Item
+        // if (itemTimer >= itemTime)
+        //     SpawnItem();
 
-        // Enemy
-        if (enemySpawnTimer >= enemySpawnRate)
-            SpawnEnemy();
+        // // Enemy
+        // if (enemySpawnTimer >= enemySpawnRate)
+        //     SpawnEnemy();
 
-        // Ally
-        if (allySpawnTimer >= allySpawnRate)
-            SpawnAlly();
+        // // Ally
+        // if (allySpawnTimer >= allySpawnRate)
+        //     SpawnAlly();
     }
 
     // + Spawning

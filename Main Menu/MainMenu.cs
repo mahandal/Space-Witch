@@ -308,7 +308,7 @@ public class MainMenu : MonoBehaviour
         DM.I.goodLeader.LoadBio(bio);
 
         // Add the player's leader card to their deck.
-        SaveData.I.campaignSave.decklist.Add(bio.leaderUnit);
+        // SaveData.I.campaignSave.decklist.Add(bio.leaderUnit);
 
         // Go to star map!
         // StarManager.I.GoToStarMap(true);
@@ -339,7 +339,7 @@ public class MainMenu : MonoBehaviour
     }
 
 
-    // + Skirmish
+    // + Quick Play
 
     // Choose yer map!
     public void B_SkirmishMapOpen()
@@ -431,8 +431,8 @@ public class MainMenu : MonoBehaviour
         heroWheel.SetActive(false);
     }
 
-    // Begin a skirmish!
-    public void B_QuickPlay()
+    // Begin a skirmish battle!
+    public void B_Battle()
     {
         // SFX
         DJ.I.PlaySound("Snap 2");
@@ -460,6 +460,27 @@ public class MainMenu : MonoBehaviour
 
         // Go to Recruitment.
         MenuManager.I.GoToRecruitment();
+    }
+
+    // Fly!
+    public void B_Fly()
+    {
+         // SFX
+        DJ.I.PlaySound("Snap 2");
+
+        // Disable main menu.
+        gameObject.SetActive(false);
+
+        // Set game mode.
+        DM.I.gameMode = "Skirmish";
+
+        // Go to random planet.
+        GoToRandomPlanet();
+
+        // TBD: Load player.
+
+        // Begin flight.
+        FlightManager.I.BeginFlight();
     }
 
     // Go to a random planet, from out list of selected maps for skirmishes.

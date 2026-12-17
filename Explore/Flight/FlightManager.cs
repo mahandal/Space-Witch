@@ -20,6 +20,9 @@ public class FlightManager : MonoBehaviour
         // Singleton.
         I = this;
 
+        // Disable what should not be.
+        DisableFlightMaps();
+        
         // Initialize.
         flightSpawner.Initialize();
         flightUI.Initialize();
@@ -42,27 +45,45 @@ public class FlightManager : MonoBehaviour
     // End Flight mode.
     public void EndFlight()
     {
-        Debug.Log("Ending flight!");
+        // Save!
+        SaveData.I.SaveGame();
+        
+        // Campaign
+        if (DM.I.gameMode == "Campaign")
+        {
+            // Arrive at next destination.
+            StarManager.I.ArriveAtNextPlanet();
 
-        // Arrive at next destination.
-        StarManager.I.ArriveAtNextPlanet();
+            // Disable current flight map.
+            if (GetFlightMap() != null)
+                GetFlightMap().gameObject.SetActive(false);
 
-        // Disable current flight map.
-        if (GetFlightMap() != null)
-            GetFlightMap().gameObject.SetActive(false);
+            // Disable flight manager.
+            gameObject.SetActive(false);
 
-        // Disable flight manager.
-        gameObject.SetActive(false);
-
-        // Disable GM.
-        GM.I.gameObject.SetActive(false);
+            // Disable GM.
+            GM.I.gameObject.SetActive(false);
+        }
+        // Skirmish
+        else
+        {
+            // Return to main menu.
+            Utility.LoadGameScene();
+        }
+            
     }
 
     // Prepare Flight mode.
     public void BeginFlight()
     {
+        // Get flight map.
+        FlightMap flightMap = GetFlightMap();
+
+        // Move player into position.
+        GM.I.player.transform.position = flightMap.startPositionMarker.transform.position;
+
         // Enable flight map.
-        GetFlightMap().gameObject.SetActive(true);
+        flightMap.gameObject.SetActive(true);
 
         // Activate flight manager.
         gameObject.SetActive(true);
@@ -82,16 +103,33 @@ public class FlightManager : MonoBehaviour
     }
 
     // + Flying!
+    [Header("Boundaries")]
+    public float upperBoundary = 5.5f;
+    public float lowerBoundary = -6f;
+    public float leftBoundary = 0f;
+    public float rightBoundary = 9f;
+
     void FixedUpdate()
     {
         // Bound y.
-        if (GM.I.player.transform.position.y < -6f)
+        if (GM.I.player.transform.position.y < lowerBoundary)
             GM.I.player.transform.position = new Vector3(GM.I.player.transform.position.x,
-                                                         5f,
+                                                         upperBoundary - 0.5f,
                                                          GM.I.player.transform.position.z);
-        if (GM.I.player.transform.position.y > 5.5f)
+        if (GM.I.player.transform.position.y > upperBoundary)
             GM.I.player.transform.position = new Vector3(GM.I.player.transform.position.x,
-                                                         -5.5f,
+                                                         lowerBoundary + 0.5f,
                                                          GM.I.player.transform.position.z);
+
+        // Bound x.
+        if (GM.I.player.transform.position.x < leftBoundary)
+            GM.I.player.transform.position = new Vector3(leftBoundary,
+                                                         GM.I.player.transform.position.y,
+                                                         GM.I.player.transform.position.z);
+        if (GM.I.player.transform.position.x > GetFlightMap().goal.transform.position.x + rightBoundary)
+            GM.I.player.transform.position = new Vector3(GetFlightMap().goal.transform.position.x + rightBoundary,
+                                                         GM.I.player.transform.position.y,
+                                                         GM.I.player.transform.position.z);
+
     }
 }

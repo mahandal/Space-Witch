@@ -77,7 +77,7 @@ public partial class Unit
         Initialize();
 
         // Load this explorer's stats from its progenitor unit.
-        LoadUnit(myName);
+        LoadUnit(myName, true);
 
         // Enable vision circle(?)
         visionCircle.gameObject.SetActive(true);
@@ -195,29 +195,6 @@ public partial class Unit
         }
     }
 
-    // Combine a unit's aggression and role.
-    public string GetRole()
-    {
-        // Non-units just use their role.
-        if (cardType != "Unit")
-            return role;
-
-        // Aggressive
-        if (aggression == 1)
-            return "Aggressive " + role;
-
-        // Adventurous
-        if (aggression == 0)
-            return "Adventurous " + role;
-
-        // Peaceful
-        if (aggression == -1)
-            return "Peaceful " + role;
-
-        // Non?
-        return role;
-    }
-
     // +++ Exploring!
 
     // Fixed update.
@@ -225,10 +202,6 @@ public partial class Unit
     {
         // Let the dead rest.
         if (state == -1) return;
-
-        // Dying of old age?
-        if (timeAlive > 60f && !keywords.Contains("Decaying") && this != GM.I.player)
-            keywords.Add("Decaying");
 
         // + Set target.
         // Look for nearest enemy.
@@ -243,9 +216,23 @@ public partial class Unit
         if (target == null && state == 2)
             state = 0;
 
-        // Return here if attacking to avoid moving.
-        if (state == 2) return;
+        // Animations.
+        animator.SetInteger("State", state);
 
+        // Attacking
+        if (state == 2)
+        {
+            // Rotate to face target.
+            Vector2 dir = target.transform.position - transform.position;
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            rb.MoveRotation(angle);
+
+            // Return to avoid movement.
+            return;
+        }
+
+        // Structures return here to avoid moving.
+        if (cardType == "Structure") return;
 
         // +++ Movement
         Vector2 movement = Vector2.zero;
@@ -587,79 +574,96 @@ public partial class Unit
     // + Movement
 
     // Sprint
-    // public void Sprint()
-    // {
-    //     float sprintMultiplier = 2f;
+    public void Sprint()
+    {
+        float sprintMultiplier = 2f;
 
-    //     if (GetBaseName() == "Roaming Warrior")
-    //         sprintMultiplier *= 2f;
+        // Add speed modifier.
+        speedModifiers["Sprint"] = sprintMultiplier;
 
-    //     // Add speed modifier.
-    //     speedModifiers["Sprint"] = sprintMultiplier;
+        // Animate faster(?)
+        animator.speed = sprintMultiplier;
+    }
 
-    //     // Animate faster(?)
-    //     animator.speed = sprintMultiplier;
-    // }
+    public void EndSprint()
+    {
+        // Remove speed modifier.
+        speedModifiers.Remove("Sprint");
 
-    // public void EndSprint()
-    // {
-    //     // Remove speed modifier.
-    //     speedModifiers.Remove("Sprint");
+        // Reset animation speed.
+        animator.speed = 1f;
+    }
 
-    //     // Reset animation speed.
-    //     animator.speed = 1f;
-    // }
+    // Stealth
+    public void Stealth()
+    {
+        // Set bool.
+        isStealthing = true;
 
-    // // Stealth
-    // public void Stealth()
-    // {
-    //     // Set bool.
-    //     isStealthing = true;
+        float stealthMultiplier = 0.5f;
 
-    //     float stealthMultiplier = 0.5f;
+        // Add speed modifier.
+        speedModifiers["Stealth"] = stealthMultiplier;
 
-    //     // Add speed modifier.
-    //     speedModifiers["Stealth"] = stealthMultiplier;
+        // Animate slower(?)
+        animator.speed = stealthMultiplier;
+    }
 
-    //     // Animate slower(?)
-    //     animator.speed = stealthMultiplier;
-    // }
+    public void Unstealth()
+    {
+        // Set bool.
+        isStealthing = false;
 
-    // public void Unstealth()
-    // {
-    //     // Set bool.
-    //     isStealthing = false;
+        // Remove speed modifier.
+        speedModifiers.Remove("Stealth");
 
-    //     // Remove speed modifier.
-    //     speedModifiers.Remove("Stealth");
+        // Reset animation speed.
+        animator.speed = 1f;
+    }
 
-    //     // Reset animation speed.
-    //     animator.speed = 1f;
-    // }
+    // Dodge
+    public void TryDodge()
+    {
+        // Don't double dodge.
+        if (isDodging) return;
 
-    // // Dodge
-    // public void TryDodge()
-    // {
-    //     // Don't double dodge.
-    //     if (isDodging) return;
+        // You can't dodge death!
+        if (state == -1) return;
 
-    //     // You can't dodge death!
-    //     if (state == -1) return;
+        // Set bool.
+        isDodging = true;
 
-    //     // Set bool.
-    //     isDodging = true;
+        // Roll if we're moving, spot dodge if we're idle or attacking.
+        if (state == 1)
+            isRolling = true;
 
-    //     // Roll if we're moving, spot dodge if we're idle or attacking.
-    //     if (state == 1)
-    //         isRolling = true;
+        // Set timer.
+        dodgeTimer = dodgeDuration;
 
-    //     // Set timer.
-    //     dodgeTimer = dodgeDuration;
+        // Set state.
+        state = 4;
 
-    //     // Set state.
-    //     state = 4;
+        // Animate.
+        animator.SetInteger("State", state);
+    }
 
-    //     // Animate.
-    //     animator.SetInteger("State", state);
-    // }
+    // Cast spell
+    public void TryCastSpell(Vector3 targetPosition)
+    {
+        // Nothing to cast?
+        if (spellbook.Count == 0)
+            return;
+
+        // Roll random spell.
+        int spellIndex = Random.Range(0, spellbook.Count);
+
+        // Get spell.
+        string spellName = spellbook[spellIndex];
+
+        // Cast spell.
+        Unit spell = GM.I.SpawnUnit(spellName, targetPosition);
+
+        // Align.
+        spell.good = good;
+    }
 }

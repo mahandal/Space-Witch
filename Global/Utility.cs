@@ -64,6 +64,9 @@ public class Utility : MonoBehaviour
     // Set a text object for a unit's role, combining their aggression and coloring accordingly.
     public static void SetRoleText(Unit u, TMP_Text t)
     {
+        // Set text.
+        t.text = u.role;
+
         // Units
         if (u.cardType == "Unit")
         {
@@ -73,14 +76,12 @@ public class Utility : MonoBehaviour
                 t.text = "Aggressive " + u.role;
                 t.color = Color.red;
             }
-
             // Adventurous.
             else if (u.aggression == 0)
             {
                 t.text = "Adventurous " + u.role;
                 t.color = Color.yellow;
             }
-
             // Friendly.
             else
             {
@@ -92,8 +93,6 @@ public class Utility : MonoBehaviour
         // Spells
         if (u.cardType == "Spell")
         {
-            t.text = u.role;
-
             // Blessings
             if (u.role == "Blessing")
                 t.color = Color.green;
@@ -114,8 +113,6 @@ public class Utility : MonoBehaviour
         // Structures
         if (u.cardType == "Structure")
         {
-            t.text = u.role;
-
             // Production
             if (u.role == "Production")
                 t.color = Color.orange;
@@ -136,8 +133,6 @@ public class Utility : MonoBehaviour
         // Items
         if (u.cardType == "Item")
         {
-            t.text = u.role;
-
             // Food
             if (u.role == "Food")
                 t.color = Color.green;

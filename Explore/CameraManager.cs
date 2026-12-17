@@ -3,7 +3,7 @@ using UnityEngine;
 public class CameraManager : MonoBehaviour
 {
     // The default position of the camera, for all screens except explore mode.
-    private Vector3 defaultPosition;
+    public Vector3 defaultPosition = new Vector3(8f, 2.5f, -10f);
 
     // Singleton
     public static CameraManager I;
@@ -17,7 +17,7 @@ public class CameraManager : MonoBehaviour
             Destroy(gameObject);
 
         // Remember default position.
-        defaultPosition = Camera.main.transform.position;
+        // defaultPosition = Camera.main.transform.position;
     }
 
     // Reset the main camera to its default position.
@@ -39,15 +39,26 @@ public class CameraManager : MonoBehaviour
     // Set the camera's position to the player's position, except keeping z.
     public void FollowPlayer()
     {
-        // While flying through space, lock the camera's y.
+        // Flight
         if (FlightManager.I.gameObject.activeSelf)
-            Camera.main.transform.position = new Vector3(GM.I.player.transform.position.x,
-                                          0,
-                                          defaultPosition.z);
-        // While exploring a planet, follow the player in both x and y.
+        {
+            // While flying through space, follow the player's x but lock the camera's y.
+            // Also stay within boundaries.
+            if (GM.I.player.transform.position.x > 0 &&
+            GM.I.player.transform.position.x < FlightManager.I.GetFlightMap().goal.transform.position.x)
+            {
+                Camera.main.transform.position = new Vector3(GM.I.player.transform.position.x,
+                                                             0,
+                                                             defaultPosition.z);
+            }
+        }
+        // Explore
         else
+        {
+            // While exploring a planet, fully follow the player in both x and y.
             Camera.main.transform.position = new Vector3(GM.I.player.transform.position.x,
-                                          GM.I.player.transform.position.y,
-                                          defaultPosition.z);
+                                                         GM.I.player.transform.position.y,
+                                                         defaultPosition.z);
+        }
     }
 }
