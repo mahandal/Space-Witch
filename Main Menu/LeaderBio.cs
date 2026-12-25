@@ -115,9 +115,9 @@ public class LeaderBio : MonoBehaviour
                     returnList.Add(s);
             }
 
-            // If no cards are available, default to goblin urchins.
+            // If no cards are available, default to sword fighter.
             if (returnList.Count == 0)
-                returnList.Add("Goblin Urchin");
+                returnList.Add("Sword Fighter");
 
             // Return.
             return returnList;

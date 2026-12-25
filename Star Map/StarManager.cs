@@ -105,11 +105,6 @@ public class StarManager : MonoBehaviour
         // Find which star we are on.
         currentStar = FindCurrentStar();
 
-        // Set our current planet index to past the current star's planet count,
-        // so we go to the star map instead of the planet screen.
-        // if (fromMainMenu)
-        //     planetIndex = currentStar.planets.Count;
-
         // Check if we just beat the final planet on this star and should return to the star map.
 
         // Check if we have more planets at this star.
@@ -118,11 +113,12 @@ public class StarManager : MonoBehaviour
             // Get the next planet.
             Planet p = currentStar.planets[planetIndex];
 
+            // DISABLED. RE-ENABLE FLIGHT MODE HERE!
             // View planet preview.
-            PreviewPlanet(p);
+            // PreviewPlanet(p);
 
-            // Load the next planet.
-            // LoadPlanet(p);
+            // Arrive at the next planet.
+            ArriveAtNextPlanet();
         } else {
             // We completed the current star!
             // Let's save our progress.
@@ -536,8 +532,12 @@ public class StarManager : MonoBehaviour
         // Set course for next planet.
         SetCourseForNextPlanet();
 
+        // DISABLED. RE-ENABLE FLIGHT MODE HERE!
         // Preview planet.
-        PreviewPlanet(GetCurrentPlanet());
+        // PreviewPlanet(GetCurrentPlanet());
+
+        // Arrive at the next planet.
+        ArriveAtNextPlanet();
     }
 
     // Explore the current planet.

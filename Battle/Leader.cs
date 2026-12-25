@@ -248,7 +248,7 @@ public partial class Leader : MonoBehaviour
 
         // Prevent empty decks.
         if (decklist.Count == 0)
-            decklist.Add("Goblin Urchin");
+            decklist.Add("Sword Fighter");
 
         // Shuffle our deck!
         deck = Utility.Shuffle(decklist);

@@ -11,7 +11,7 @@ public class CardCollection
     // Default.
     public CardCollection()
     {
-        unlockedCards.Add("Goblin Urchin");
+        unlockedCards.Add("Sword Fighter");
     }
 
     // Get
