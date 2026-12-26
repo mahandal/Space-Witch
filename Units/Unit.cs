@@ -592,8 +592,11 @@ public partial class Unit : MonoBehaviour
             // Check if it is time to generate mana.
             if (farmTimer <= 0f)
             {
+                // Roll how much mana to gain.
+                int manaFromThisHarvest = Random.Range(1, level);
+
                 // Gain mana.
-                GetLeader().GenerateMana(level, this);
+                GetLeader().GenerateMana(manaFromThisHarvest, this);
 
                 // Reset farm timer.
                 farmTimer = farmTime;
@@ -1373,6 +1376,8 @@ public partial class Unit : MonoBehaviour
                 // Level up?
                 if (currentTile.structure.GetBaseName() == GetBaseName())
                     currentTile.structure.LevelUp(level);
+                else
+                    currentTile.structure.LevelUp();
 
                 // Crumble.
                 BeginDying();
