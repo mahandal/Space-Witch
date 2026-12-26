@@ -81,7 +81,10 @@ public class InputBattle : MonoBehaviour
             // + Playing a card
             if (selectedCard != null && hoveredTile != null)
             {
-                DM.I.goodLeader.AttemptPlayCard(selectedCard.index, hoveredTile);
+                bool successfullyPlayedCard = DM.I.goodLeader.AttemptPlayCard(selectedCard.index, hoveredTile);
+
+                if (!successfullyPlayedCard)
+                    DJ.I.PlaySound("Meep Merp");
             }
             // + Selling a structure
             else if (selectedButton == "Sell")
@@ -95,6 +98,8 @@ public class InputBattle : MonoBehaviour
                     DM.I.goodLeader.Sell(structure);
                     // structure.GetLeader().GatherMana(structure.manaCost, structure);
                     // structure.BeginDying();
+                } else {
+                    DJ.I.PlaySound("Meep Merp", hoveredTile.transform.position);
                 }
             }
             // + Leader abilities
