@@ -43,8 +43,17 @@ public class Grimoire : MonoBehaviour
     public Button forgetButton;
 
     [Header("Stardust")]
+    // The amount of stardust ye'll either gain or lose for learning or forgetting the selected card.
+    public int stardustChange = 0;
+
     // Text object for yer stardust count.
     public TMP_Text stardustText;
+
+    // Text object for stardust cost.
+    public TMP_Text stardustCost;
+
+    // Text object for stardust refund.
+    public TMP_Text stardustRefund;
 
     [Header("Choose Hero")]
     // The portrait of yer currently selected hero.
@@ -195,7 +204,32 @@ public class Grimoire : MonoBehaviour
             nextPage.gameObject.SetActive(true);
         else
             nextPage.gameObject.SetActive(false);
-    }    
+    }
+
+    // + Stardust costs
+    public int GetStardustCost(Unit unit)
+    {
+        // Get leader bio.
+        LeaderBio leaderBio = MainMenu.I.leaderBios[MainMenu.I.skirmishHero];
+
+        // Get tier of unit.
+        int tier = leaderBio.GetTier(unit);
+
+        // Tier costs:
+        // Tier 1:   250
+        // Tier 2:   500
+        // Tier 3:  1500
+        // Tier 4:  5000
+        // Tier 5: 25000
+        if (tier == 1) return 250;
+        if (tier == 2) return 500;
+        if (tier == 3) return 1500;
+        if (tier == 4) return 5000;
+        if (tier == 5) return 25000;
+
+        // No tier, invalid card. Shouldn't happen!
+        return 0;
+    }
 
     // + Buttons
 
@@ -250,7 +284,15 @@ public class Grimoire : MonoBehaviour
         // Avoid adding card twice.
         if (leaderBio.cardCollection.unlockedCards.Contains(selectedCardName)) return;
 
-        // TBD: Cost stardust!
+        // Check if ye've enough stardust.
+        if (SaveData.I.stardust < stardustChange)
+        {
+            DJ.I.PlaySound("Meep Merp");
+            return;
+        }
+
+        // Spend stardust.
+        SaveData.I.stardust -= stardustChange;
 
         // SFX
         DJ.I.PlaySound("Snap 2");
@@ -280,7 +322,8 @@ public class Grimoire : MonoBehaviour
         // Avoid forgetting twice.
         if (!leaderBio.cardCollection.unlockedCards.Contains(selectedCardName)) return;
 
-        // TBD: Refund stardust!
+        // Refund stardust!
+        SaveData.I.stardust += stardustChange;
 
         // SFX
         DJ.I.PlaySound("Snap 2");
@@ -314,11 +357,28 @@ public class Grimoire : MonoBehaviour
         // Set card name.
         selectedCardName = minicards[index].nameText.text;
 
+        // Get card's progenitor.
+        Unit progenitor = Progenitors.I.GetProgenitor(selectedCardName);
+
+        // Remember how much stardust this card costs.
+        stardustChange = GetStardustCost(progenitor);
+
         // Reveal buttons.
         LeaderBio leaderBio = MainMenu.I.leaderBios[MainMenu.I.skirmishHero];
         bool cardUnlocked = leaderBio.cardCollection.unlockedCards.Contains(selectedCardName);
-        learnButton.gameObject.SetActive(!cardUnlocked);
-        forgetButton.gameObject.SetActive(cardUnlocked);
+        
+        if (cardUnlocked)
+        {
+            // Unlocked cards.
+            stardustRefund.text = stardustChange.ToString();
+            learnButton.gameObject.SetActive(false);
+            forgetButton.gameObject.SetActive(true);
+        } else {
+            // Locked cards.
+            stardustCost.text = stardustChange.ToString();
+            learnButton.gameObject.SetActive(true);
+            forgetButton.gameObject.SetActive(false);
+        }
         selectedParent.SetActive(true);
 
         // Highlight

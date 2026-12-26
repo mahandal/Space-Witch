@@ -140,11 +140,13 @@ public class MainMenu : MonoBehaviour
         // Reset leader details screen position.
         leaderSelectScreen.transform.localPosition = leaderSelectStartPosition;
 
+        // DISABLED - RE-ENABLE TO ALLOW CONTUING FROM SAVES.
         // Check if we have a save to continue from.
-        if (SaveData.I.campaignSave.leaderName == "Dreaming Soul")
-            continueButton.gameObject.SetActive(false);
-        else
-            continueButton.gameObject.SetActive(true);
+        // if (SaveData.I.campaignSave.leaderName == "Dreaming Soul")
+        //     continueButton.gameObject.SetActive(false);
+        // else
+        //     continueButton.gameObject.SetActive(true);
+        continueButton.gameObject.SetActive(false);
 
         // Load player prefs.
         B_SkirmishHeroChoose(PlayerPrefs.GetString("skirmishHero", "Morgan le Fey"));

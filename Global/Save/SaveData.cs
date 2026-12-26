@@ -174,8 +174,8 @@ public class SaveData : MonoBehaviour
         StarManager.I.currentStarName = "";
 
         // Reset our current planet.
-        StarManager.I.planetIndex = 1;
-        campaignSave.currentPlanetIndex = 1;
+        StarManager.I.planetIndex = 0;
+        campaignSave.currentPlanetIndex = 0;
 
         // Reset our leader's name.
         // (only visible if ye check yer save data before selecting a leader)

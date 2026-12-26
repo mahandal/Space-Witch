@@ -119,6 +119,7 @@ public class StarManager : MonoBehaviour
 
             // Arrive at the next planet.
             ArriveAtNextPlanet();
+            MenuManager.I.GoToRecruitment();
         } else {
             // We completed the current star!
             // Let's save our progress.
@@ -486,6 +487,13 @@ public class StarManager : MonoBehaviour
         // Onto a new star?
         if (planetIndex >= currentStar.planets.Count)
         {
+            // TEMP: REMOVE WHEN ADDING STARS BEYOND AVALON!
+            if (DM.I.gameMode == "Campaign")
+            {
+                Victory();
+                return;
+            }
+            
             // Go to next star.
             currentStar = selectedStar;
             currentStarName = currentStar.myName;

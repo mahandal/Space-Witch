@@ -13,7 +13,7 @@ public class CampaignSave
     public string currentStarName = "";
 
     // Our current planet index.
-    public int currentPlanetIndex = 1;
+    public int currentPlanetIndex = 0;
 
     // Campaign's decklist.
     public List<string> decklist = new List<string>();

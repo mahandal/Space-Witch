@@ -177,10 +177,6 @@ public class MenuManager : MonoBehaviour
 
         // Open star map.
         starManager.OpenStarMap();
-
-        // DISABLE TO ACTIVATE STAR MAP!
-        starManager.GoToPlanet("Avalon V - Bimblebrook");
-        GoToRecruitment();
     }
 
     // Go to the recruitment screen.

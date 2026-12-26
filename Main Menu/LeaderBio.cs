@@ -79,7 +79,23 @@ public class LeaderBio : MonoBehaviour
     }
 
     // + Cards
-    // Return a list of this leader's cards.
+    // Get which tier the given card is for this leader.
+    // Returns -1 if the card is not in any tier.
+    public int GetTier(Unit unit)
+    {
+        // Find tier of unit for leader.
+        int tier = -1;
+
+        if (t1_cards.Contains(unit.GetBaseName())) tier = 1;
+        if (t2_cards.Contains(unit.GetBaseName())) tier = 2;
+        if (t3_cards.Contains(unit.GetBaseName())) tier = 3;
+        if (t4_cards.Contains(unit.GetBaseName())) tier = 4;
+        if (t5_cards.Contains(unit.GetBaseName())) tier = 5;
+
+        // Return!
+        return tier;
+    }
+    // Return a list of this leader's unlocked cards.
     // Combine tier lists up to the given tier.
     // Note: Input parameter tminusone is 0 indexed, whereas tiers are 1-indexed.
     public List<string> UnlockedCards(int tminusone = 4, bool good = true)
@@ -115,9 +131,9 @@ public class LeaderBio : MonoBehaviour
                     returnList.Add(s);
             }
 
-            // If no cards are available, default to sword fighter.
+            // If no cards are available, default to goblin urchins.
             if (returnList.Count == 0)
-                returnList.Add("Sword Fighter");
+                returnList.Add("Goblin Urchin");
 
             // Return.
             return returnList;
