@@ -593,7 +593,7 @@ public partial class Unit : MonoBehaviour
             if (farmTimer <= 0f)
             {
                 // Gain mana.
-                GetLeader().GenerateMana(1, this);
+                GetLeader().GenerateMana(level, this);
 
                 // Reset farm timer.
                 farmTimer = farmTime;
@@ -1453,14 +1453,6 @@ public partial class Unit : MonoBehaviour
         // Mages, blessings and curses gain range.
         if (role == "Mage" || role == "Blessing" || role == "Curse")
             range *= Utility.LevelScalar();
-
-        // Production - Increase production speed.
-        if (role == "Production")
-            timePerSpawn /= Utility.LevelScalar();
-
-        // Farm - Increase farm speed.
-        if (role == "Farm")
-            farmTime /= Utility.LevelScalar();
     }
 
     // Level to the given level.

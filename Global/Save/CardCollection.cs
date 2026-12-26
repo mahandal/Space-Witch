@@ -12,6 +12,8 @@ public class CardCollection
     public CardCollection()
     {
         unlockedCards.Add("Sword Fighter");
+        unlockedCards.Add("Horn of Attack");
+        unlockedCards.Add("Horn of Retreat");
     }
 
     // Get
