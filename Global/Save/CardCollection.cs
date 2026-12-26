@@ -11,9 +11,11 @@ public class CardCollection
     // Default.
     public CardCollection()
     {
+        unlockedCards.Add("Goblin Urchin");
         unlockedCards.Add("Sword Fighter");
         unlockedCards.Add("Horn of Attack");
         unlockedCards.Add("Horn of Retreat");
+        unlockedCards.Add("Roaming Warrior");
     }
 
     // Get
