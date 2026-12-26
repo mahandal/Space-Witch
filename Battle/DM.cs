@@ -150,10 +150,16 @@ public class DM : MonoBehaviour
         // Turn off auto pilot for good.
         goodLeader.autoPilot = false;
 
+        // Go to the battle map.
+        MenuManager.I.GoToBattleMap();
+
+        // Set time limit.
+        timeLimit = DJ.I.musicSource.clip.length;
+
         // + Tutorial
         if (gameMode == "Tutorial")
         {
-            // timeLimit = 60;
+            timeLimit = 60;
             startingHealth = 100;
         }
 
@@ -205,18 +211,6 @@ public class DM : MonoBehaviour
             // Turn on good's auto pilot.
             goodLeader.autoPilot = true;
         }
-
-        // + Difficulty
-        // if (MainMenu.I.difficulty > 0)
-        //     timeLimit *= 1f + (0.1f * MainMenu.I.difficulty);
-
-        // +
-
-        // Go to the battle map.
-        MenuManager.I.GoToBattleMap();
-
-        // Set time limit.
-        timeLimit = DJ.I.musicSource.clip.length;
 
         // Leaders prepare for battle.
         goodLeader.NewBattle();
